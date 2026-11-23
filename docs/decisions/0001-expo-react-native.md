@@ -8,7 +8,7 @@
 
 ## Context
 
-AnestesiaHelppi must run on both iOS and Android. The project owner will direct the product, review prototypes and test builds but will not participate in coding. The implementation therefore needs one maintainable codebase, straightforward device previews, strong automated testing and a credible path to native distribution.
+Anestesiahelppi must run on both iOS and Android. The project owner will direct the product, review prototypes and test builds but will not participate in coding. The implementation therefore needs one maintainable codebase, straightforward device previews, strong automated testing and a credible path to native distribution.
 
 The application also needs touch interactions, offline-capable personal stacks, accessible navigation and room for later platform features. It must remain possible to show a web-based portfolio preview without making the web version the primary clinical-context experience.
 

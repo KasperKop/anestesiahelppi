@@ -1,11 +1,14 @@
 # Kehityksen tilanne
 
-Päivitetty 21.9.2026. Projekti etenee harrastuksena ilman julkaisuaikataulua. Chat on nykyiseen portfoliodemoon riittävän valmis; seuraava painopiste on kokonaisuuden viimeistely.
+Päivitetty 23.11.2026. Projekti etenee harrastuksena ilman julkaisuaikataulua. Chat on nykyiseen portfoliodemoon riittävän valmis; seuraava painopiste on kokonaisuuden viimeistely.
 
 ## Toteutettu
 
 - Expo-, React Native- ja TypeScript-sovelluspohja.
 - Painovalitsin ja painokortit 3–30 kg:n alueelle.
+- Painokortin ikäarvio ja lääkekohtaiset annosasetukset.
+- Laimennuslaskuri kuiva-aineille ja liuoksille, monivaiheinen laskenta ja tallennus omaan pinoon.
+- Elvytysnäkymät kolmelle ikäryhmälle ja 12 hätätilannekorttia.
 - Tutkimushaku ja omat muistiinpanot painovalitsimen alapuolella.
 - WikiAnesthesia-, PubMed-, Europe PMC- ja DOAJ-haku.
 - Lähde- ja hakutiedot avattavan painikkeen takana.

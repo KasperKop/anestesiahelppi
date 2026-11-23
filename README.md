@@ -1,28 +1,27 @@
-# AnestesiaHelppi
+# Anestesiahelppi
 
 Ensimmäinen harrastus- ja portfolioprojektini: anestesiahoitotyön aiheista syntynyt mobiilikäyttöön suunniteltu sovellus. Olen anestesiahoitaja, ja halusin kokeilla, miten työstä tuttuja tiedonhakuun ja käyttöliittymiin liittyviä ideoita voisi toteuttaa itse suunnitellussa sovelluksessa.
 
 **[Kokeile selaindemoa](https://kasperkop.github.io/anestesiahelppi/)** · [Kehityksen tilanne](docs/roadmap.md) · [Paikallinen käynnistys](docs/development.md)
-![Etusivu](https://github.com/KasperKop/anestesiahelppi/blob/1a373b43b785f9756f1221cf3805ef0612baf07e/Screenshot_10.png)
+
+<img src="docs/images/etusivu.jpeg" width="300" alt="Anestesiahelpin etusivu puhelimella: painovalitsin, tutkimushaku ja neljän kohdan alapalkki." />
 
 > Sovellus on oppimisprojekti, ei potilastyöhön tarkoitettu työkalu. Painokorttien sisältöä ja tekoälyn vastauksia ei ole validoitu kliiniseen käyttöön. Älä syötä potilastietoja.
 
 ## Mitä sovelluksella voi tehdä?
 
-- Valita painon väliltä 3–30 kg ja avata siihen liittyvän painokortin.
-- Kysyä yleisiä oppimiskysymyksiä chatilta, joka hakee lähteitä WikiAnesthesiasta, PubMedista, Europe PMC:stä ja DOAJ:sta.
-- Avata vastauksen lähteet ja hakutiedot **Näytä lähteet** -painikkeesta.
-- Tallentaa vastauksen sydämestä ja järjestää kortteja itse nimettyihin **Omat pinot** -kokoelmiin.
-- Kirjoittaa etusivun **Luo muistiinpano** -valinnasta oman tekstin ja tallentaa sen sydämestä **Omat muistiinpanot** -pinoon. Muistiinpanoja ei lähetetä tekoälylle.
-- Selata **Hätätilanteet**-painikkeesta 12 oppimiskorttia sekä avata niiden lisätiedot ja lähteet. **Elvytys** on oma rinnakkainen näkymänsä.
+- **Painokortti:** valitse paino (3–30 kg) ja avaa kortti. Asetuksissa voit muuttaa anestesialääkkeiden painokohtaisia annoksia ja palauttaa oletukset.
+- **Laimennuslaskuri:** syötä kuiva-aineen tai liuoksen tiedot, lisää tarvittaessa laimennusvaihe ja tallenna laskelma Laimennukset-pinoon.
+- **Tutkimushaku ja omat pinot:** kysy lähteistä, tarkista viitteet ja tallenna vastaus. Voit myös kirjoittaa oman muistiinpanon ja järjestää kortit pinoihin.
+- **Elvytys ja hätätilanteet:** selaa kolmen ikäryhmän elvytystiivistelmiä ja 12 hätätilannekorttia.
 
 Selainversio on julkaistu kokeiltavaksi. Sovellus on edelleen prototyyppi; erillisiä iOS- ja Android-julkaisuja ei ole tehty.
 
 ## Kokeile näin
 
-1. Avaa demo ja kirjoita esimerkiksi: _Mitä tarkoittaa yhdistetty spinaali-epiduraalipuudutus?_
-2. Avaa lähteet nähdäksesi, mihin vastaus perustuu.
-3. Tallenna vastaus sydämestä ja siirry **Omat pinot** -välilehdelle.
+1. Valitse etusivulla paino ja paina **Näytä painokortti**.
+2. Avaa alapalkista **Laskuri** ja kokeile laimennuksen laskemista omilla esimerkkiarvoilla.
+3. Palaa etusivulle, kirjoita oma muistiinpano ja tallenna se. Löydät sen kohdasta **Omat pinot**.
 
 Demon yhteinen käyttöraja on 50 pyyntöä vuorokaudessa ja vähintään minuutti pyyntöjen välillä. Tutkimushaku tarvitsee toimivan yhteyden chat-palveluun. Kortit tallentuvat paikallisesti: selaintietojen poistaminen poistaa myös kortit.
 
@@ -54,23 +53,18 @@ npm ci
 npm run web
 ```
 
-Ilman `EXPO_PUBLIC_CHAT_API_URL`-asetusta käytössä ovat valmiit esimerkkivastaukset. Oikean lähdehaun asetukset löytyvät [chatin kehitysohjeesta](docs/chat-development.md).
+Sovelluksen voi käynnistää ilman chat-palvelua. Tutkimushaku tarvitsee `EXPO_PUBLIC_CHAT_API_URL`-asetuksen. Lähdehaun asetukset löytyvät [chatin kehitysohjeesta](docs/chat-development.md).
 
 ## Lisätietoa
 
-| Aihe                 | Ohjeet                                                                                                                                         |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Projektin eteneminen | [Tehdyt ominaisuudet ja jatkoideat](docs/roadmap.md)                                                                                           |
-| Sovelluksen käyttö   | [Käyttöpolut](docs/user-journeys.md) · [Ulkoasun periaatteet](docs/ui-guidelines.md)                                                           |
-| Kehittäminen         | [Käynnistys ja tarkistukset](docs/development.md) · [Chatin asetukset](docs/chat-development.md) · [Cloudflare](docs/cloudflare-deployment.md) |
-| Lähteet ja rajat     | [Chatin toiminta](docs/research-demo.md) · [Vastausten arviointi](docs/chat-evaluation.md) · [Sisällön rajat](docs/clinical-safety.md)         |
+| Aihe                 | Ohjeet                                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Projektin eteneminen | [Tehdyt ominaisuudet ja jatkoideat](docs/roadmap.md)                                                                                                              |
+| Sovelluksen käyttö   | [Käyttöpolut](docs/user-journeys.md) · [Ulkoasun periaatteet](docs/ui-guidelines.md)                                                                              |
+| Kortit ja asetukset  | [Elvytys](docs/resuscitation.md) · [Hätätilanteet](docs/emergency-cards.md) · [Annosasetukset](docs/dose-settings.md) · [Tallennetut kortit](docs/saved-cards.md) |
+| Kehittäminen         | [Käynnistys ja tarkistukset](docs/development.md) · [Chatin asetukset](docs/chat-development.md) · [Cloudflare](docs/cloudflare-deployment.md)                    |
+| Lähteet ja rajat     | [Chatin toiminta](docs/research-demo.md) · [Vastausten arviointi](docs/chat-evaluation.md) · [Sisällön rajat](docs/clinical-safety.md)                            |
 
 ## Lisenssit
 
 Projektin omalle koodille ei ole vielä valittu avointa lisenssiä. Ulkopuolisilla lähdeteksteillä on omat käyttöehtonsa. WikiAnesthesiaan perustuvien tekstien CC BY-SA 4.0 -merkinnät ja tekijätiedot ovat vastauksen lähdetiedoissa. Tämä lisenssi ei koske koko sovelluksen koodia.
-
-## Elvytysohjeiden kokeilu
-
-Etusivun Elvytys-painikkeesta avautuvat ERC 2025 -ohjeisiin perustuvat suomenkieliset tiivistelmät vastasyntyneille syntymän yhteydessä, lapsille ja aikuisille. Kyseessä on epävirallinen, potilastyöhön validoimaton oppimissisältö. [Toteutus, lähteet ja rajaukset](docs/resuscitation.md).
-
-Hätätilanteet-näkymässä on 12 pyyhkäistävää toimintakorttia. Vaiheet, lähteen mukaiset annostaulukot ja lisätiedot voi lukea vierittämällä. Paikalliset yhteystiedot ja säilytyspaikat on jätetty pois. [Korttien toteutus ja rajaukset](docs/emergency-cards.md).

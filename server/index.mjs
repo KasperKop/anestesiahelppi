@@ -131,7 +131,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.env.HOST ?? '127.0.0.1',
     () =>
       console.log(
-        'AnestesiaHelppi chat server ready. No questions or answers are logged.',
+        'Anestesiahelppi chat server ready. No questions or answers are logged.',
       ),
   );
 }

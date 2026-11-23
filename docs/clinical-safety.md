@@ -1,6 +1,6 @@
 # Sisällön rajat
 
-AnestesiaHelppi on harrastus- ja portfolioprojekti. Sisältöä ei ole validoitu potilastyöhön. Tämän dokumentin tarkoitus on kuvata nykyiset rajat, ei antaa sertifiointia tai arviota sovelluksen sääntelyasemasta.
+Anestesiahelppi on harrastus- ja portfolioprojekti. Sisältöä ei ole validoitu potilastyöhön. Tämän dokumentin tarkoitus on kuvata nykyiset rajat, ei antaa sertifiointia tai arviota sovelluksen sääntelyasemasta.
 
 ## Nykyinen sisältö
 

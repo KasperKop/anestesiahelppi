@@ -12,18 +12,14 @@ Kortit sisältävät myös lääketietoja, mutta sisältö ei ole kliinisesti va
 
 ## Kysymys ja vastauksen tallennus
 
-Chatissa näkyy lyhyt ilmoitus: **Tutkimushakudemo · Älä kirjoita potilastietoja.** Pidempi kuvaus on säilytetty alla myöhempää käyttäjäilmoitusta varten:
+Älä kirjoita potilastietoja. Tutkimushaussa kysymys käsitellään Groq-palvelussa ja englanninkieliset hakusanat lähetetään lähdepalveluihin.
 
-> Tutkimushakudemo · WikiAnesthesia, PubMed, Europe PMC ja DOAJ. Kysymys käsitellään Groq-palvelussa ja englanninkieliset hakusanat lähetetään lähdepalveluihin. Älä kirjoita potilastietoja.
-
-Esittelytilan aiempi kuvaus: ”Kokeile chatia ja sydäntallennusta valmiilla esimerkeillä.” Esittelytila on sittemmin poistettu käyttöliittymästä. Teksti saa rivittyä hyvin pienellä näytöllä tai suurennetulla fontilla, jotta ilmoituksen loppu ei leikkaannu.
-
-1. Kirjoita chatille yleinen oppimiskysymys tai valitse esimerkkikysymys.
+1. Kirjoita yleinen oppimiskysymys ja paina **Lähetä kysymys**.
 2. Lue tiivistelmä. **Näytä lähteet** avaa hakusanat, hakujen tilat, katkelmat ja lisenssit.
 3. Paina **Tallenna vastaus** -sydäntä.
 4. Avaa vasemmanpuoleinen **Omat pinot** -välilehti.
 
-Jos sopivaa tietoa ei löydy, chat kertoo siitä. Palveluvirhe tai käyttöraja näkyy virheilmoituksena. Esittelytila on poistettu käyttöliittymästä. Palveluvirhe ei vaihda hakua valmiisiin esimerkkivastauksiin.
+Jos sopivaa tietoa ei löydy, chat kertoo siitä. Palveluvirhe tai käyttöraja näkyy virheilmoituksena.
 
 Chat on rajatun korkuinen laatikko: viestit vierivät sen sisällä ja kirjoituskenttä sekä lähetyspainike pysyvät alareunassa. Kysymys näkyy heti lähetyksen jälkeen. Seuraavan kysymyksen luonnosta voi kirjoittaa haun aikana. Yhteysvirheen jälkeen **Yritä uudelleen** lähettää alkuperäisen kysymyksen uudestaan.
 
@@ -53,10 +49,12 @@ Pinon poistaminen jättää kortit Järjestämättömiin. Kortin poistaminen pyy
 
 Tallennettujen korttien järjestäminen raahaamalla ei ole toteutettu toiminto. Muistilistan kuittauspolku on vasta jatkoidea.
 
-## Etusivun mobiiliasettelu
+## Laimennuksen tallentaminen
 
-Tutkimushaku ja Luo muistiinpano ovat ainoat chatin valinnat. Tyhjä keskustelu ei varaa viestialuetta. Viestit vierivät rajatussa alueessa, ja syöttöalue pysyy sen ulkopuolella. Potilastietovaroitus näkyy molemmissa tiloissa. Muistiinpanot tallentuvat vain laitteelle.
+1. Avaa **Laskuri** ja valitse **Kuiva-aine** tai **Neste**.
+2. Syötä valmisteen ja laimentimen tiedot. Tarkista pitoisuus ja muistiinpanon esikatselu.
+3. Tallenna laskelma. Löydät sen **Omat pinot** -sivun **Laimennukset**-pinosta.
 
-Hätätoimintopainikkeet ovat punaiset ja vähintään 44 px korkeat (noin 15 % mallin 52 px painikkeita pienemmät). Alanavigaatio on osa näkymän asettelua, joten sen korkeus ja turva-alue varataan automaattisesti sisällön ulkopuolelle. Lisäksi sisältöalueella on 24 px alaväli. Näppäimistön aikana painovalitsin ja alanavigaatio väistyvät; verkkoversio seuraa VisualViewport-rajapintaa.
+## Annosasetusten muuttaminen
 
-Ikonit ovat Lucide-kirjastosta; react-native-svg on sen tarvitsema piirtoalusta ja versio on sovitettu Expon mukana toimitettuun versioon. Verkon painosäädin käyttää natiivia range-elementtiä, joten se toimii myös näppäimistöllä. Natiivisovelluksen säädin käyttää käyttöjärjestelmän slideria.
+Avaa **Asetukset**, valitse anestesialääke ja tarkista muutoksen esikatselu ennen tallentamista. Muutos näkyy painokorteissa. Voit palauttaa oletukset asetuksissa.
