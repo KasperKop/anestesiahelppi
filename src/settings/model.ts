@@ -1,3 +1,4 @@
+import { PersonalDrug, validPersonal, weightDose } from './personal';
 import { weightCards } from '../data/weightCards';
 
 export type Dose = { dosePerKg: number; maxDosePerKg?: number };
@@ -56,7 +57,11 @@ export const drugs: Drug[] = [
   },
 ];
 export type Override = Dose & { modifiedAt: string };
-export type Settings = { version: 1; overrides: Record<string, Override> };
+export type Settings = {
+  version: 1;
+  personal?: PersonalDrug[];
+  overrides: Record<string, Override>;
+};
 export const emptySettings = (): Settings => ({ version: 1, overrides: {} });
 export const isRange = (drug: Drug) =>
   drug.defaultDose === 'table' || drug.defaultDose.maxDosePerKg !== undefined;
@@ -97,10 +102,7 @@ export function parseDose(
 }
 export function calculateDose(drug: Drug, weight: number, dose: Dose) {
   const amount = (perKg: number) =>
-    formatNumber(
-      Math.max(drug.minimumDose ?? 0, weight * perKg),
-      drug.decimals,
-    );
+    formatNumber(weightDose(weight, perKg, drug.minimumDose), drug.decimals);
   return `${amount(dose.dosePerKg)}${dose.maxDosePerKg === undefined ? '' : `–${amount(dose.maxDosePerKg)}`} ${drug.unit}`;
 }
 export function defaultValue(drug: Drug, weight: number): string {
@@ -183,6 +185,16 @@ export function decodeSettings(raw: string | null): Settings {
         ...(isRange(drug) ? { maxDosePerKg: value.maxDosePerKg } : {}),
         modifiedAt: value.modifiedAt,
       };
+  }
+  if (parsed.personal !== undefined) {
+    if (
+      !Array.isArray(parsed.personal) ||
+      !parsed.personal.every(validPersonal) ||
+      new Set(parsed.personal.map((d: PersonalDrug) => d.id)).size !==
+        parsed.personal.length
+    )
+      throw new Error('Virheelliset omat lääkkeet');
+    result.personal = parsed.personal;
   }
   return result;
 }

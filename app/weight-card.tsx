@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '@/src/ui/Icon';
 import { Button, ui } from '@/src/ui/primitives';
 import { useSettings } from '@/src/settings/context';
+import { personalValues } from '@/src/settings/personal';
 import { drugs, resolveDrug } from '@/src/settings/model';
 import { SettingsNotice } from '@/src/settings/SettingsScreen';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -230,7 +231,13 @@ export default function WeightCardScreen() {
               />
             </View>
 
-            <View style={[styles.sectionCard, styles.placeholderCard]}>
+            <View
+              style={[
+                styles.sectionCard,
+                styles.placeholderCard,
+                !!settings.personal?.length && { height: 334 },
+              ]}
+            >
               <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
                 <View
                   style={[
@@ -245,13 +252,74 @@ export default function WeightCardScreen() {
                   <Text style={styles.sectionTitle}>Lääkitys</Text>
                 </View>
               </View>
-              {medicines.map((item) => (
-                <MedicationRow
-                  item={item}
-                  key={item.name}
-                  onShowDefault={() => setDetail(item)}
-                />
-              ))}
+              {settings.personal?.length ? (
+                <ScrollView
+                  nestedScrollEnabled
+                  style={{ flex: 1 }}
+                  accessibilityLabel="Anestesialääkkeiden luettelo"
+                  persistentScrollbar
+                >
+                  {medicines.map((item) => (
+                    <MedicationRow
+                      key={item.id}
+                      item={item}
+                      onShowDefault={() => setDetail(item)}
+                    />
+                  ))}
+                  {settings.personal.map((d) => {
+                    const result = personalValues(d, card.weight);
+                    return (
+                      <View
+                        key={d.id}
+                        style={[
+                          styles.medicationRow,
+                          { flexWrap: 'wrap', paddingVertical: 5, gap: 3 },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.medicationLabel,
+                            { flexGrow: 1, flexShrink: 1, flexBasis: 55 },
+                          ]}
+                        >
+                          {d.name}
+                        </Text>
+                        <View
+                          style={{
+                            alignItems: 'flex-end',
+                            maxWidth: '100%',
+                            marginLeft: 'auto',
+                          }}
+                        >
+                          <Text
+                            style={[styles.medicationValue, { fontSize: 11 }]}
+                          >
+                            {result.value}
+                          </Text>
+                          <Text
+                            style={{
+                              color: colors.textSecondary,
+                              fontSize: 10,
+                            }}
+                          >
+                            {result.volume}
+                          </Text>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </ScrollView>
+              ) : (
+                <>
+                  {medicines.map((item) => (
+                    <MedicationRow
+                      item={item}
+                      key={item.name}
+                      onShowDefault={() => setDetail(item)}
+                    />
+                  ))}
+                </>
+              )}
             </View>
           </View>
 

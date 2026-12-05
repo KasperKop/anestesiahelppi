@@ -35,6 +35,9 @@ beforeEach(() => {
 });
 it('saves, reloads and restores a custom dose', async () => {
   const view = await render(<App />);
+  await fireEvent.press(
+    await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
+  );
   await fireEvent.press(await screen.findByLabelText('Muokkaa: Fentanyyli'));
   await fireEvent.changeText(
     screen.getByLabelText('Annos painokiloa kohti'),
@@ -49,6 +52,9 @@ it('saves, reloads and restores a custom dose', async () => {
   await view.unmount();
   read.mockResolvedValue(persisted);
   await render(<App />);
+  await fireEvent.press(
+    await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
+  );
   await screen.findByText('Muokattu');
   await fireEvent.press(screen.getByLabelText('Palauta kaikki oletukset'));
   await fireEvent.press(screen.getByLabelText('Peruuta'));
@@ -60,6 +66,9 @@ it('saves, reloads and restores a custom dose', async () => {
 });
 it('requires confirmation after each significant edit and blocks invalid input', async () => {
   await render(<App />);
+  await fireEvent.press(
+    await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
+  );
   await fireEvent.press(await screen.findByLabelText('Muokkaa: Fentanyyli'));
   const input = screen.getByLabelText('Annos painokiloa kohti');
   await fireEvent.changeText(input, '0');
@@ -79,6 +88,7 @@ it('shows a storage failure and falls back to defaults', async () => {
   await screen.findByText(
     'Asetuksia ei voitu lukea. Käytössä ovat oletusannokset.',
   );
+  await fireEvent.press(screen.getByLabelText('Valmiiden lääkkeiden annokset'));
   await fireEvent.press(screen.getByLabelText('Muokkaa: Fentanyyli'));
   await fireEvent.changeText(
     screen.getByLabelText('Annos painokiloa kohti'),
@@ -88,4 +98,32 @@ it('shows a storage failure and falls back to defaults', async () => {
   await screen.findByText(/Asetusten tallennus epäonnistui/);
   await fireEvent.press(screen.getByLabelText('Takaisin asetuksiin'));
   expect(screen.queryByText('Muokattu')).toBeNull();
+});
+it('changes an existing personal medicine in place and deletes only after confirmation', async () => {
+  await render(<App />);
+  await fireEvent.press(await screen.findByLabelText('Lisää oma lääke'));
+  await fireEvent.changeText(
+    screen.getByLabelText('Lääkkeen nimi'),
+    'Testivalmiste',
+  );
+  await fireEvent.changeText(screen.getByLabelText('Vahvuus (mg/ml)'), '2');
+  await fireEvent.press(screen.getByLabelText('µg/kg'));
+  await fireEvent.changeText(
+    screen.getByLabelText('Annos painokiloa kohti (µg/kg)'),
+    '100',
+  );
+  expect(screen.getByText('1500 µg · 0,75 ml')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Tallenna lääke'));
+  await fireEvent.press(await screen.findByText('Testivalmiste'));
+  await fireEvent.changeText(screen.getByLabelText('Vahvuus (mg/ml)'), '4');
+  await fireEvent.press(screen.getByLabelText('Tallenna lääke'));
+  expect(write.mock.calls[1][0].personal).toHaveLength(1);
+  expect(write.mock.calls[1][0].personal?.[0].id).toBe(
+    write.mock.calls[0][0].personal?.[0].id,
+  );
+  await fireEvent.press(await screen.findByText('Testivalmiste'));
+  await fireEvent.press(screen.getByLabelText('Poista lääke'));
+  expect(write).toHaveBeenCalledTimes(2);
+  await fireEvent.press(screen.getByLabelText('Vahvista poisto'));
+  expect(write.mock.calls[2][0].personal).toEqual([]);
 });

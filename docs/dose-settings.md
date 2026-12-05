@@ -6,7 +6,7 @@ synkronoidu laitteiden välillä. Sovellus on portfolioprototyyppi, ei kliinisee
 
 ## Käyttö
 
-Avaa Asetukset alanavigaatiosta ja valitse lääke. Syötä annos, tai vaihteluvälin
+Avaa Asetukset → Valmiiden lääkkeiden annokset ja valitse lääke. Syötä annos, tai vaihteluvälin
 ala- ja yläraja. Yksikköä ei voi vaihtaa. Esikatselu käyttää etusivulla valittua
 painoa; painovalinta säilyy näkymien välillä saman käyttökerran ajan.
 
@@ -34,7 +34,19 @@ painoja. Palautus palauttaa alkuperäisen taulukon. Poikkeamavaroitus vertaa kum
 rajaa kaikkien painojen alkuperäisiin vastaaviin rajoihin. Taulukon arvoja ei
 korjata eikä approksimoida tässä ominaisuudessa.
 
-## Uuden lääkkeen lisääminen
+## Oma lääke painokortille
+
+Valitse Asetukset → Lisää oma lääke. Anna erottuva nimi, valmisteen vahvuus (mg/ml tai µg/ml)
+ja annos (mg/kg tai µg/kg). Esikatselu näyttää etusivulla valitun painon annoksen ja tilavuuden.
+Painokortissa omat lääkkeet löytyvät vieritettävästä anestesialääkkeiden listasta.
+Tilavuus lasketaan pyöristämättömästä annoksesta ja käyttäjän antamasta vahvuudesta,
+ei lähdetaulukosta. Sovellus ei tarkista, sopivatko annetut arvot lääkkeelle.
+
+Napauta lääkkeen nimeä asetuksissa muokataksesi sitä tai poistaaksesi sen kaikilta painokorteilta.
+Valmiiden lääkkeiden oletusten palautus ei poista omia lääkkeitä. Omat lääkkeet tallennetaan
+asetusten valinnaiseen `personal`-listaan yksiköineen. Painokohtaisia tuloksia ei tallenneta.
+
+## Valmiin lääkkeen lisääminen lähdekoodiin
 
 Lisää määrittely `src/settings/model.ts`-tiedoston `drugs`-listaan:
 

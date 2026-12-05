@@ -1,3 +1,5 @@
+import { PersonalEditor } from './PersonalEditor';
+import { PersonalDrug } from './personal';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -197,6 +199,8 @@ function Editor({ drug, close }: { drug: Drug; close: () => void }) {
 export default function SettingsScreen() {
   const { settings, ready, busy, reset } = useSettings();
   const [editing, setEditing] = useState<Drug>();
+  const [expanded, setExpanded] = useState(false);
+  const [personal, setPersonal] = useState<PersonalDrug | 'new'>();
   const [confirmReset, setConfirmReset] = useState(false);
   const [notice, setNotice] = useState('');
   const count = Object.keys(settings.overrides).length;
@@ -217,6 +221,11 @@ export default function SettingsScreen() {
           <SettingsNotice />
           {!ready ? (
             <Text style={ui.body}>Ladataan asetuksia…</Text>
+          ) : personal ? (
+            <PersonalEditor
+              initial={personal === 'new' ? undefined : personal}
+              close={() => setPersonal(undefined)}
+            />
           ) : editing ? (
             <Editor
               key={editing.id}
@@ -229,64 +238,109 @@ export default function SettingsScreen() {
                 Asetukset
               </Text>
               <Text style={ui.body}>
-                Muuta lääkkeiden annosta per kilo. Muutos päivittää kaikki
-                painokortit.
+                Omat lääkkeet ja annosmuutokset näkyvät tämän laitteen kaikilla
+                painokorteilla.
               </Text>
               {!!notice && (
                 <Text accessibilityLiveRegion="polite" style={styles.note}>
                   {notice}
                 </Text>
               )}
-              <View style={styles.list}>
-                {drugs.map((drug) => {
-                  const override = settings.overrides[drug.id];
-                  return (
-                    <Pressable
-                      key={drug.id}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Muokkaa: ${drug.name}`}
-                      onPress={() => {
-                        setNotice('');
-                        setEditing(drug);
-                      }}
-                      style={({ pressed }) => [
-                        styles.listRow,
-                        pressed && {
-                          backgroundColor: colors.supportingSurface,
-                        },
-                      ]}
-                    >
-                      <View style={{ flex: 1, gap: spacing.xs }}>
-                        <Text style={ui.title}>{drug.name}</Text>
-                        <Text style={ui.body}>
-                          {override
-                            ? doseLabel(override, drug.unit)
-                            : drug.defaultDose === 'table'
-                              ? 'Painokohtainen taulukko'
-                              : doseLabel(drug.defaultDose, drug.unit)}
-                        </Text>
-                        {!!override && (
-                          <>
-                            <ModifiedBadge />
-                            <Text style={styles.note}>
-                              Oletus:{' '}
-                              {drug.defaultDose === 'table'
-                                ? 'painokohtainen taulukko'
-                                : doseLabel(drug.defaultDose, drug.unit)}
-                            </Text>
-                          </>
-                        )}
-                      </View>
-                      <Icon name="right" size={20} />
-                    </Pressable>
-                  );
-                })}
+              <View style={ui.panel}>
+                <Text style={ui.title}>Omat lääkkeet</Text>
+                {(settings.personal ?? []).map((d) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={d.id}
+                    onPress={() => setPersonal(d)}
+                    style={styles.listRow}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={ui.title}>{d.name}</Text>
+                      <Text style={styles.note}>
+                        {String(d.strength).replace('.', ',')} {d.strengthUnit}
+                        /ml · {String(d.dosePerKg).replace('.', ',')}{' '}
+                        {d.doseUnit}/kg
+                      </Text>
+                    </View>
+                    <Icon name="pencil" size={18} />
+                  </Pressable>
+                ))}
+                <Button
+                  primary
+                  label="Lisää oma lääke"
+                  onPress={() => setPersonal('new')}
+                />
               </View>
-              <Button
-                label="Palauta kaikki oletukset"
-                disabled={!count || busy}
-                onPress={() => setConfirmReset(true)}
-              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Valmiiden lääkkeiden annokset"
+                accessibilityState={{ expanded }}
+                style={[styles.list, styles.listRow]}
+                onPress={() => setExpanded(!expanded)}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={ui.title}>Valmiiden lääkkeiden annokset</Text>
+                  <Text style={styles.note}>
+                    {drugs.length} lääkettä · {count} muokattu
+                  </Text>
+                </View>
+                <Icon name="right" size={18} />
+              </Pressable>
+              {expanded && (
+                <>
+                  <View style={styles.list}>
+                    {drugs.map((drug) => {
+                      const override = settings.overrides[drug.id];
+                      return (
+                        <Pressable
+                          key={drug.id}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Muokkaa: ${drug.name}`}
+                          onPress={() => {
+                            setNotice('');
+                            setEditing(drug);
+                          }}
+                          style={({ pressed }) => [
+                            styles.listRow,
+                            pressed && {
+                              backgroundColor: colors.supportingSurface,
+                            },
+                          ]}
+                        >
+                          <View style={{ flex: 1, gap: spacing.xs }}>
+                            <Text style={ui.title}>{drug.name}</Text>
+                            <Text style={ui.body}>
+                              {override
+                                ? doseLabel(override, drug.unit)
+                                : drug.defaultDose === 'table'
+                                  ? 'Painokohtainen taulukko'
+                                  : doseLabel(drug.defaultDose, drug.unit)}
+                            </Text>
+                            {!!override && (
+                              <>
+                                <ModifiedBadge />
+                                <Text style={styles.note}>
+                                  Oletus:{' '}
+                                  {drug.defaultDose === 'table'
+                                    ? 'painokohtainen taulukko'
+                                    : doseLabel(drug.defaultDose, drug.unit)}
+                                </Text>
+                              </>
+                            )}
+                          </View>
+                          <Icon name="right" size={20} />
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <Button
+                    label="Palauta kaikki oletukset"
+                    disabled={!count || busy}
+                    onPress={() => setConfirmReset(true)}
+                  />
+                </>
+              )}
             </>
           )}
           <Disclaimer />

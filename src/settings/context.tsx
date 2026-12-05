@@ -1,3 +1,4 @@
+import { PersonalDrug, validPersonal } from './personal';
 import {
   createContext,
   PropsWithChildren,
@@ -23,6 +24,8 @@ const Context = createContext<{
   weight: number;
   setWeight: (weight: number) => void;
   save: (id: string, dose: Dose) => Promise<boolean>;
+  savePersonal: (d: PersonalDrug) => Promise<boolean>;
+  removePersonal: (id: string) => Promise<boolean>;
   reset: (id?: string) => Promise<boolean>;
 } | null>(null);
 export function SettingsProvider({ children }: PropsWithChildren) {
@@ -78,23 +81,56 @@ export function SettingsProvider({ children }: PropsWithChildren) {
   async function reset(id?: string) {
     const overrides = { ...current.current.overrides };
     if (id) delete overrides[id];
-    return commit({ version: 1, overrides: id ? overrides : {} });
+    return commit({ ...current.current, overrides: id ? overrides : {} });
   }
   async function save(id: string, dose: Dose) {
     const drug = drugs.find((item) => item.id === id);
     if (!drug || !validDose(drug, dose)) return false;
     if (sameAsDefault(drug, dose)) return reset(id);
     return commit({
-      version: 1,
+      ...current.current,
       overrides: {
         ...current.current.overrides,
         [id]: { ...dose, modifiedAt: new Date().toISOString() },
       },
     });
   }
+  async function savePersonal(d: PersonalDrug) {
+    const list = current.current.personal ?? [];
+    const key = (s: string) => s.trim().toLocaleLowerCase('fi');
+    if (
+      !validPersonal(d) ||
+      drugs.some((x) => key(x.name) === key(d.name)) ||
+      list.some((x) => x.id !== d.id && key(x.name) === key(d.name))
+    )
+      return false;
+    return commit({
+      ...current.current,
+      personal: list.some((x) => x.id === d.id)
+        ? list.map((x) => (x.id === d.id ? d : x))
+        : [...list, d],
+    });
+  }
+  async function removePersonal(id: string) {
+    return commit({
+      ...current.current,
+      personal: (current.current.personal ?? []).filter((x) => x.id !== id),
+    });
+  }
   return (
     <Context.Provider
-      value={{ settings, ready, busy, error, weight, setWeight, save, reset }}
+      value={{
+        settings,
+        ready,
+        busy,
+        error,
+        weight,
+        setWeight,
+        save,
+        reset,
+        savePersonal,
+        removePersonal,
+      }}
     >
       {children}
     </Context.Provider>
