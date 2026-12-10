@@ -156,10 +156,7 @@ export function ChatPanel() {
             { display: tab === 'note' ? 'flex' : 'none' },
           ]}
         >
-          <NoteComposer
-            compact={height < 400}
-            maxLogHeight={Math.max(100, height - 300)}
-          />
+          <NoteComposer compact={height < 400} />
         </View>
         <View
           style={[

@@ -1,7 +1,9 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ChatPanel } from '../src/chat/ChatPanel';
 import SavedScreen from '../app/(tabs)/saved';
-import { MemoryProvider } from '../src/memory/context';
+import { NoteComposer } from '../src/memory/NoteComposer';
+import { Button } from '../src/ui/primitives';
+import { useMemory, MemoryProvider } from '../src/memory/context';
 import {
   changeMemory,
   decodeMemory,
@@ -55,7 +57,11 @@ test('draft survives mode switches and saved note reopens from its automatic sta
   await waitFor(() => expect(stored.cards).toHaveLength(1));
   expect(stored.stacks[0].name).toBe('Omat muistiinpanot');
   expect(stored.cards[0].stackId).toBe(stored.stacks[0].id);
-  expect(screen.getByRole('button', { name: 'Tallennettu' })).toBeDisabled();
+  expect(screen.getByLabelText('Oma muistiinpano')).toHaveDisplayValue('');
+  expect(screen.queryByTestId('notes-log')).toBeNull();
+  expect(
+    screen.getByText('Tallennettu pinoon: Omat muistiinpanot.'),
+  ).toBeOnTheScreen();
   await screen.unmount();
   screen = await render(
     <MemoryProvider>
@@ -134,4 +140,78 @@ test('notes reuse a renamed stack, recreate a deleted one, and round-trip with o
   expect(() =>
     changeMemory(state, { type: 'saveNote', id: 'blank', text: '  ' }),
   ).toThrow();
+});
+
+test('stack choices follow creation, rename and deletion while the draft stays editable', async () => {
+  function StackControls() {
+    const { state, act } = useMemory();
+    return (
+      <>
+        <Button
+          label="Luo testipino"
+          onPress={() => void act({ type: 'createStack', name: 'Perehdytys' })}
+        />
+        <Button
+          label="Nimeä testipino"
+          onPress={() =>
+            void act({
+              type: 'renameStack',
+              id: state.stacks[0].id,
+              name: 'Koulutus',
+            })
+          }
+        />
+        <Button
+          label="Poista testipino"
+          onPress={() =>
+            void act({ type: 'deleteStack', id: state.stacks[0].id })
+          }
+        />
+      </>
+    );
+  }
+  const screen = await render(
+    <MemoryProvider>
+      <NoteComposer />
+      <StackControls />
+    </MemoryProvider>,
+  );
+  const press = async (label: string) =>
+    fireEvent.press(screen.getByLabelText(label));
+  await press('Tallenna pinoon: Omat muistiinpanot');
+  await press('Luo testipino');
+  await press('Valitse pino: Perehdytys');
+  await fireEvent.changeText(
+    screen.getByLabelText('Oma muistiinpano'),
+    'Teksti yksi',
+  );
+  await press('Nimeä testipino');
+  expect(screen.getByLabelText('Tallenna pinoon: Koulutus')).toBeOnTheScreen();
+  (writeMemory as jest.Mock).mockRejectedValueOnce(new Error('Ei tilaa'));
+  await press('Tallenna muistiinpano');
+  expect(screen.getByLabelText('Oma muistiinpano')).toHaveDisplayValue(
+    'Teksti yksi',
+  );
+  expect(screen.getByLabelText('Tallenna pinoon: Koulutus')).toBeOnTheScreen();
+  await press('Tallenna muistiinpano');
+  expect(stored.cards[0].stackId).toBe(stored.stacks[0].id);
+  expect(stored.stacks[0].purpose).toBeUndefined();
+  await press('Tallenna pinoon: Omat muistiinpanot');
+  await press('Valitse pino: Koulutus');
+  await fireEvent.changeText(
+    screen.getByLabelText('Oma muistiinpano'),
+    'Teksti kaksi',
+  );
+  await press('Poista testipino');
+  expect(
+    screen.getByLabelText('Tallenna pinoon: Omat muistiinpanot'),
+  ).toBeOnTheScreen();
+  expect(screen.getByLabelText('Oma muistiinpano')).toHaveDisplayValue(
+    'Teksti kaksi',
+  );
+  await press('Tallenna muistiinpano');
+  expect(stored.cards[1].stackId).toBe(stored.stacks[0].id);
+  expect(stored.stacks[0].purpose).toBe('personal-notes');
+  expect(screen.queryByText('Teksti yksi')).toBeNull();
+  expect(screen.queryByText('Teksti kaksi')).toBeNull();
 });

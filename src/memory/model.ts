@@ -37,7 +37,7 @@ export const emptyMemory = (): MemoryState => ({
 export type MemoryAction =
   | { type: 'saveDilution'; id: string; form: Form; edit: boolean }
   | { type: 'editNote'; id: string; text: string }
-  | { type: 'saveNote'; id: string; text: string }
+  | { type: 'saveNote'; id: string; text: string; stackId?: string }
   | { type: 'save'; answer: Answer }
   | { type: 'remove'; id: string }
   | { type: 'createStack'; name: string }
@@ -79,6 +79,16 @@ export function decodeMemory(raw: string | null): MemoryState {
     );
   }
   return s;
+}
+export function defaultNotesStack(stacks: MemoryStack[]) {
+  return (
+    stacks.find((s) => s.purpose === 'personal-notes') ??
+    stacks.find(
+      (s) =>
+        s.name.toLocaleLowerCase('fi') ===
+        NOTES_STACK_NAME.toLocaleLowerCase('fi'),
+    )
+  );
 }
 export function changeMemory(
   state: MemoryState,
@@ -163,15 +173,10 @@ export function changeMemory(
     if (!text || text.length > 10000)
       throw new Error('Kirjoita 1–10 000 merkin muistiinpano.');
     if (state.cards.some((c) => c.answer.id === action.id)) return state;
-    const existing =
-      state.stacks.find((s) => s.purpose === 'personal-notes') ??
-      state.stacks.find(
-        (s) =>
-          s.name.toLocaleLowerCase('fi') ===
-          NOTES_STACK_NAME.toLocaleLowerCase('fi'),
-      );
+    const chosen = state.stacks.find((s) => s.id === action.stackId);
+    const existing = chosen ?? defaultNotesStack(state.stacks);
     const stack: MemoryStack = existing
-      ? { ...existing, purpose: 'personal-notes' }
+      ? (chosen ?? { ...existing, purpose: 'personal-notes' })
       : {
           id: newId(),
           ownerId: OWNER_ID,

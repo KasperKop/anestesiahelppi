@@ -28,17 +28,13 @@ Jos luet vanhempia viestejä vastauksen saapuessa, lukukohta säilyy ja **Uusi v
 ## Oma muistiinpano
 
 1. Valitse etusivun laatikosta **Luo muistiinpano** ja kirjoita teksti.
-2. Paina **Tallenna muistiinpano** -sydäntä. **Omat muistiinpanot** -pino syntyy ensimmäisellä tallennuksella.
-3. Avaa muistiinpano **Omat pinot** -välilehdeltä. Sen voi siirtää ja poistaa kuten muutkin kortit.
-4. **Tutkimushaku** palauttaa chatin. Keskeneräinen muistiinpano ja chat säilyvät näiden valintojen välillä.
+2. Valitse **Tallenna pinoon** -valikosta kohde tai jätä oletus **Omat muistiinpanot**. Valikko näyttää myös itse luodut pinot niiden nykyisillä nimillä.
+3. Paina **Tallenna muistiinpano**. Kuittaus näyttää kohdepinon, ja kenttä tyhjenee seuraavaa muistiinpanoa varten. Jos tallennus epäonnistuu, teksti ja valinta säilyvät.
+4. Avaa tallennettu kortti **Omat pinot** -välilehdeltä. Siellä voit muokata tekstiä tai siirtää kortin toiseen pinoon.
 
-Muistiinpanot tallentuvat vain käytetylle laitteelle, eikä niitä lähetetä chat-palvelulle. Tallentamaton luonnos ei säily sivun uudelleenlatauksessa. Onnistuneen tallennuksen jälkeen **Luo uusi muistiinpano** avaa tyhjän tekstikentän. Muistiinpanon ensimmäisestä rivistä muodostuu kortin otsikko. Tallennetun tekstin muokkaus ei vielä sisälly tähän versioon.
-
-Automaattisen pinon voi nimetä uudelleen: seuraavatkin muistiinpanot menevät samaan pinoon. Jos pinon poistaa, vanhat kortit jäävät Järjestämättömiin ja seuraava tallennus luo uuden Omat muistiinpanot -pinon.
+Muistiinpanot säilyvät tällä laitteella, eikä niitä lähetetä chat-palvelulle. Keskeneräinen teksti säilyy, kun vaihdat tutkimushaun ja muistiinpanon välillä, mutta ei sivun uudelleenlatauksessa. Jos valittu pino poistetaan kesken kirjoittamisen, kohteeksi vaihtuu oletuspino. Oletuspino luodaan tarvittaessa, kun siihen tallennetaan ensimmäisen kerran.
 
 ## Korttien järjestäminen
-
-Myös omien muistiinpanojen kirjoituskenttä pysyy laatikon alareunassa. Tämän käyttökerran aikana tallennetut muistiinpanot näkyvät vieritettävällä alueella. Kaikki tallennetut muistiinpanot löytyvät edelleen Omat pinot -välilehdeltä.
 
 1. Luo nimetty pino Omat pinot -näkymässä.
 2. Avaa tallennettu kortti ja siirrä se haluamaasi pinoon.

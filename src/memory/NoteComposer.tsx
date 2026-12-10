@@ -1,34 +1,51 @@
-import { useRef, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { newId } from '../chat/types';
 import { Button, ui } from '../ui/primitives';
+import { Icon } from '../ui/Icon';
 import { useMemory } from './context';
-import { ConversationPane, conversationStyles } from '../chat/ConversationPane';
+import { defaultNotesStack, NOTES_STACK_NAME } from './model';
+import { conversationStyles } from '../chat/ConversationPane';
 
-export function NoteComposer({
-  compact = false,
-  maxLogHeight = 300,
-}: {
-  compact?: boolean;
-  maxLogHeight?: number;
-}) {
+export function NoteComposer({ compact = false }: { compact?: boolean }) {
   const memory = useMemory();
   const [text, setText] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [selected, setSelected] = useState<string>();
+  const [open, setOpen] = useState(false);
+  const [receipt, setReceipt] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const id = useRef(newId());
   const locked = useRef(false);
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const stacks = memory.state.stacks;
+  const fallback = defaultNotesStack(stacks);
+  const choices = [
+    { id: undefined, name: fallback?.name ?? NOTES_STACK_NAME },
+    ...stacks.filter((s) => s.id !== fallback?.id),
+  ];
+  const target = choices.find((s) => s.id === selected) ?? choices[0];
+  const unavailable = !memory.ready || memory.busy || saving;
+  useEffect(() => {
+    if (!receipt) return;
+    const timer = setTimeout(() => setReceipt(''), 3500);
+    return () => clearTimeout(timer);
+  }, [receipt]);
   async function save() {
-    if (locked.current || saved || !text.trim()) return;
+    if (locked.current || unavailable || !text.trim()) return;
     locked.current = true;
     setSaving(true);
     setError('');
+    setReceipt('');
     try {
-      await memory.act({ type: 'saveNote', id: id.current, text });
-      setSaved(true);
-      setSavedIds((previous) => [...previous, id.current]);
+      await memory.act({
+        type: 'saveNote',
+        id: newId(),
+        text,
+        stackId: target.id,
+      });
+      setText('');
+      setSelected(undefined);
+      setOpen(false);
+      setReceipt('Tallennettu pinoon: ' + target.name + '.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Tallennus epäonnistui.');
     } finally {
@@ -37,91 +54,100 @@ export function NoteComposer({
     }
   }
   return (
-    <ConversationPane
-      label="notes"
-      maxLogHeight={maxLogHeight}
-      empty={!savedIds.length && !error && !memory.error}
-      revision={savedIds.length}
-      request={savedIds.length}
-      composer={
-        <>
-          <TextInput
-            accessibilityLabel="Oma muistiinpano"
-            placeholder="Kirjoita muistiinpano…"
-            placeholderTextColor="#6B7280"
-            multiline
-            maxLength={10000}
-            value={text}
-            editable={!saving && !saved}
-            onChangeText={setText}
-            style={[
-              ui.input,
-              conversationStyles.input,
-              compact && { maxHeight: 56 },
-              saved && { display: 'none' },
-            ]}
-          />
-          <Button
-            label={saved ? 'Tallennettu' : 'Tallenna muistiinpano'}
-            icon="heart"
-            primary={!saved}
-            disabled={
-              saved || saving || !text.trim() || !memory.ready || memory.busy
-            }
-            onPress={() => {
-              void save();
-            }}
-          />
-          {saved && (
-            <Button
-              label="Luo uusi muistiinpano"
+    <View style={conversationStyles.composer} testID="notes-composer">
+      <Text style={ui.small}>Muistiinpano</Text>
+      <TextInput
+        accessibilityLabel="Oma muistiinpano"
+        placeholder="Kirjoita muistiinpano…"
+        placeholderTextColor="#6B7280"
+        multiline
+        maxLength={10000}
+        value={text}
+        editable={!saving}
+        onChangeText={(v) => {
+          setText(v);
+          setReceipt('');
+        }}
+        style={[
+          ui.input,
+          conversationStyles.input,
+          compact && { maxHeight: 56 },
+        ]}
+      />
+      <Text style={ui.small}>Tallenna pinoon</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={'Tallenna pinoon: ' + target.name}
+        accessibilityState={{ expanded: open, disabled: unavailable }}
+        disabled={unavailable}
+        onPress={() => setOpen(!open)}
+        style={[
+          ui.input,
+          {
+            minHeight: 44,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          },
+        ]}
+      >
+        <Text style={[ui.body, { flex: 1 }]}>{target.name}</Text>
+        <Icon name={open ? 'up' : 'down'} size={18} />
+      </Pressable>
+      {open && (
+        <ScrollView
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="handled"
+          style={{
+            maxHeight: 220,
+            borderColor: '#C7CDD2',
+            borderWidth: 1,
+            borderRadius: 12,
+          }}
+        >
+          {choices.map((s) => (
+            <Pressable
+              key={s.id ?? 'default-note-destination'}
+              accessibilityRole="button"
+              accessibilityLabel={'Valitse pino: ' + s.name}
+              accessibilityState={{ selected: target.id === s.id }}
+              disabled={unavailable}
               onPress={() => {
-                id.current = newId();
-                setText('');
-                setSaved(false);
-                setError('');
+                setSelected(s.id);
+                setOpen(false);
               }}
-            />
-          )}
-        </>
-      }
-    >
-      {memory.state.cards
-        .filter((card) => savedIds.includes(card.answer.id))
-        .map((card) => (
-          <View
-            key={card.id}
-            style={{
-              gap: 8,
-              borderTopWidth: 1,
-              borderColor: '#C8E8F7',
-              paddingTop: 16,
-            }}
-          >
-            <Text style={ui.label}>OMA MUISTIINPANO</Text>
-            <Text selectable style={ui.body}>
-              {card.answer.body}
-            </Text>
-            <Text style={ui.small}>
-              Tallennettu · {new Date(card.savedAt).toLocaleString('fi-FI')}
-            </Text>
-          </View>
-        ))}
+              style={{
+                minHeight: 44,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: target.id === s.id ? '#E8F4F9' : '#FFFFFF',
+              }}
+            >
+              <Text style={[ui.body, { flex: 1 }]}>{s.name}</Text>
+              {target.id === s.id && <Icon name="check" size={18} />}
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
+      <Button
+        label="Tallenna muistiinpano"
+        icon="heart"
+        primary
+        disabled={unavailable || !text.trim()}
+        onPress={() => void save()}
+      />
+      {!!receipt && (
+        <Text accessibilityLiveRegion="polite" style={ui.small}>
+          {receipt}
+        </Text>
+      )}
       {!!(error || memory.error) && (
         <Text accessibilityRole="alert" style={ui.body}>
           {error || memory.error}
         </Text>
       )}
-      {saved ? (
-        <Text accessibilityLiveRegion="polite" style={ui.small}>
-          Muistiinpano löytyy Omat pinot -välilehdeltä.
-        </Text>
-      ) : (
-        <Text style={ui.small}>
-          Tallennetaan Omat muistiinpanot -pinoon. Tallenna ennen sivun
-          sulkemista.
-        </Text>
-      )}
-    </ConversationPane>
+    </View>
   );
 }
