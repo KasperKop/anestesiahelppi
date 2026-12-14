@@ -1,4 +1,8 @@
 import {
+  ChevronLeft,
+  ChevronRight,
+  Droplet,
+  BookOpen,
   Layers,
   List,
   X,
@@ -31,6 +35,10 @@ import {
 import { View } from 'react-native';
 
 const icons = {
+  previous: ChevronLeft,
+  next: ChevronRight,
+  drop: Droplet,
+  book: BookOpen,
   layers: Layers,
   list: List,
   close: X,
