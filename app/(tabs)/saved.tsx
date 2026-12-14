@@ -10,6 +10,8 @@ import {
   Text,
   TextInput,
   View,
+  StyleSheet,
+  type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMemory } from '@/src/memory/context';
@@ -61,8 +63,7 @@ export default function SavedScreen() {
       .sort((a, b) => a.position - b.position),
   }));
   const group = groups.find((g) => g.id === selected);
-  const list = group ? cardList : homeList;
-  const mode = group ? cardMode : homeMode;
+
   const opened = state.cards.find((c) => c.id === openId);
   const destination = groups.find((g) => g.id === opened?.stackId);
   const index = destination?.cards.findIndex((c) => c.id === openId) ?? -1;
@@ -104,32 +105,14 @@ export default function SavedScreen() {
         )}
       </SafeAreaView>
     );
-  const heading = group?.name ?? 'Omat pinot';
-  const info = opened ? display(opened) : null;
-  return (
-    <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
-      <View
-        style={[ui.page, { flex: 1, padding: 16, paddingBottom: 8, gap: 12 }]}
-        accessibilityElementsHidden={!!opened || !!stackForm}
-        importantForAccessibility={
-          opened || stackForm ? 'no-hide-descendants' : 'auto'
-        }
-        aria-hidden={!!opened || !!stackForm}
-        onTouchStart={(e) => {
-          touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
-        }}
-        onTouchCancel={() => {
-          touch.current = null;
-        }}
-        onTouchEnd={(e) => {
-          const start = touch.current;
-          touch.current = null;
-          if (!group || opened || stackForm || !start) return;
-          const dx = e.nativeEvent.pageX - start.x;
-          if (dx > 75 && dx > 2 * Math.abs(e.nativeEvent.pageY - start.y))
-            select(undefined);
-        }}
-      >
+
+  function header(
+    group: Group | undefined,
+    list: boolean,
+    mode: (list: boolean) => void,
+  ) {
+    return (
+      <>
         <View style={s.row}>
           {group ? (
             <Button
@@ -163,7 +146,7 @@ export default function SavedScreen() {
             numberOfLines={2}
             style={[ui.heading, { flex: 1 }]}
           >
-            {heading}
+            {group?.name ?? 'Omat pinot'}
           </Text>
           {!group ? (
             <Button
@@ -191,31 +174,59 @@ export default function SavedScreen() {
             )
           )}
         </View>
-        {group ? (
-          <>
-            <Text style={ui.small}>
-              {group.cards.length}{' '}
-              {group.cards.length === 1 ? 'kortti' : 'korttia'} · Palaa pinoihin
-              pyyhkäisemällä oikealle
-            </Text>
-            <Deck
-              key={String(group.id) + list}
-              group={group}
-              list={list}
-              open={open}
-            />
-          </>
-        ) : (
+      </>
+    );
+  }
+  const info = opened ? display(opened) : null;
+  return (
+    <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
+      <View
+        style={[ui.page, { flex: 1, padding: 16, paddingBottom: 8, gap: 12 }]}
+        accessibilityElementsHidden={!!opened || !!stackForm}
+        importantForAccessibility={
+          opened || stackForm ? 'no-hide-descendants' : 'auto'
+        }
+        aria-hidden={!!opened || !!stackForm}
+        onTouchStart={(e) => {
+          touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+        }}
+        onTouchCancel={() => {
+          touch.current = null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!group || opened || stackForm || !start) return;
+          const dx = e.nativeEvent.pageX - start.x;
+          if (dx > 75 && dx > 2 * Math.abs(e.nativeEvent.pageY - start.y))
+            select(undefined);
+        }}
+      >
+        {/* Keep the measured shelf and both scroll offsets alive behind the deck. */}
+        <View
+          style={[
+            { flex: 1, gap: 12 },
+            group && { opacity: 0 },
+            group &&
+              Platform.OS === 'web' &&
+              ({ visibility: 'hidden' } as ViewStyle),
+          ]}
+          pointerEvents={group ? 'none' : 'auto'}
+          aria-hidden={!!group}
+          accessibilityElementsHidden={!!group}
+          importantForAccessibility={group ? 'no-hide-descendants' : 'auto'}
+        >
+          {header(undefined, homeList, homeMode)}
           <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 24 }}>
             <Text style={ui.small}>
-              {list
+              {homeList
                 ? 'Valitse pino avataksesi sen.'
                 : 'Selaa pinoja sivulle ja avaa napauttamalla.'}
             </Text>
             <Shelf
               key={groups.length}
               groups={groups}
-              list={list}
+              list={homeList}
               initial={Math.min(groups.length - 1, shelfIndex)}
               remember={(i) => {
                 setShelfIndex(i);
@@ -257,7 +268,28 @@ export default function SavedScreen() {
                 : 'Sovelluksen poistaminen poistaa myös paikalliset kortit.'}
             </Text>
           </ScrollView>
-        )}
+        </View>
+        {group ? (
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              { padding: 16, paddingBottom: 8, gap: 12 },
+            ]}
+          >
+            {header(group, cardList, cardMode)}
+            <Text style={ui.small}>
+              {group.cards.length}{' '}
+              {group.cards.length === 1 ? 'kortti' : 'korttia'} · Palaa pinoihin
+              pyyhkäisemällä oikealle
+            </Text>
+            <Deck
+              key={String(group.id) + cardList}
+              group={group}
+              list={cardList}
+              open={open}
+            />
+          </View>
+        ) : null}
       </View>
       <Modal
         visible={!!stackForm || !!opened}

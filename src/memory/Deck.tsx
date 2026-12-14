@@ -116,7 +116,11 @@ export function Shelf({
   remember: (n: number) => void;
 }) {
   const rail = useRef<ScrollView>(null);
-  const [width, setWidth] = useState(0),
+  // Match ui.page before the first layout pass, including the desktop width cap.
+  const windowSize = useWindowDimensions();
+  const [width, setWidth] = useState(() =>
+      Math.max(1, Math.min(windowSize.width, 720) - 32),
+    ),
     [idx, setIndex] = useState(initial);
   const coverWidth = Math.max(1, Math.round(width * 0.88));
   const span = coverWidth + 16;
@@ -126,10 +130,13 @@ export function Shelf({
   return (
     <View
       style={{ gap: 12 }}
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={(e) => {
+        const measured = e.nativeEvent.layout.width;
+        if (measured > 0) setWidth(measured);
+      }}
     >
       <ScrollView
-        key={String(list) + width}
+        key={String(list)}
         horizontal={!list}
         pagingEnabled={!list && Platform.OS === 'web'}
         scrollEnabled={!list}

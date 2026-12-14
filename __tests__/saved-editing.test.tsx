@@ -171,3 +171,18 @@ it('rejects attempts to edit research answers or missing notes', () => {
     }),
   ).toThrow('Vain omaa muistiinpanoa');
 });
+
+it('keeps the measured shelf mounted when returning from a stack', async () => {
+  await render(
+    <MemoryProvider>
+      <SavedScreen />
+    </MemoryProvider>,
+  );
+  const cover = { name: 'Omat muistiinpanot (2)' };
+  const initial = await screen.findByRole('button', cover);
+  await fireEvent.press(initial);
+  expect(screen.queryByRole('button', cover)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Lista' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Omat pinot' }));
+  expect(screen.getByRole('button', cover)).toBe(initial);
+});
