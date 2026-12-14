@@ -1,4 +1,9 @@
 import {
+  Layers,
+  List,
+  X,
+  Folder,
+  NotebookPen,
   Calculator,
   Zap,
   ZapOff,
@@ -26,6 +31,11 @@ import {
 import { View } from 'react-native';
 
 const icons = {
+  layers: Layers,
+  list: List,
+  close: X,
+  folder: Folder,
+  note: NotebookPen,
   calculator: Calculator,
   zap: Zap,
   zapOff: ZapOff,

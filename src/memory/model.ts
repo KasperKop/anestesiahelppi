@@ -10,6 +10,7 @@ export type SavedCard = {
   ownerId: string;
   answer: Answer | PersonalNote;
   stackId: string | null;
+  custom?: { title: string; text: string };
   dilution?: { form: Form; rows: Row[] };
   savedAt: string;
   updatedAt?: string;
@@ -36,6 +37,13 @@ export const emptyMemory = (): MemoryState => ({
 });
 export type MemoryAction =
   | { type: 'saveDilution'; id: string; form: Form; edit: boolean }
+  | {
+      type: 'editCard';
+      id: string;
+      title: string;
+      text: string;
+      stackId: string | null;
+    }
   | { type: 'editNote'; id: string; text: string }
   | { type: 'saveNote'; id: string; text: string; stackId?: string }
   | { type: 'save'; answer: Answer }
@@ -70,6 +78,9 @@ export function decodeMemory(raw: string | null): MemoryState {
           (x.answer?.mode === 'note' && isAnswer({ ...x.answer, mode: 'demo' }))
         ) ||
         typeof x.savedAt !== 'string' ||
+        (x.custom !== undefined &&
+          (typeof x.custom?.title !== 'string' ||
+            typeof x.custom?.text !== 'string')) ||
         !Number.isFinite(x.position) ||
         (x.stackId !== null && !s.stacks.some((p) => p.id === x.stackId)),
     )
@@ -118,7 +129,8 @@ export function changeMemory(
       position:
         old?.position ??
         Math.max(-1, ...state.cards.map((c) => c.position)) + 1,
-      stackId: stack.id,
+      stackId: old ? old.stackId : stack.id,
+      custom: old?.custom,
       savedAt: old?.savedAt ?? now,
       updatedAt: old ? now : undefined,
       dilution: { form, rows },
@@ -135,13 +147,55 @@ export function changeMemory(
     };
     return {
       ...state,
-      stacks: [
-        ...state.stacks.filter((s) => s.id !== stack.id),
-        { ...stack, purpose: 'dilutions' as const },
-      ].sort((a, b) => a.position - b.position),
+      stacks: old
+        ? state.stacks
+        : [
+            ...state.stacks.filter((s) => s.id !== stack.id),
+            { ...stack, purpose: 'dilutions' as const },
+          ].sort((a, b) => a.position - b.position),
       cards: old
         ? state.cards.map((c) => (c.id === id ? card : c))
         : [...state.cards, card],
+    };
+  }
+  if (action.type === 'editCard') {
+    const card = state.cards.find((c) => c.id === action.id);
+    if (!card) throw Error('Korttia ei löytynyt.');
+    const title = action.title.trim(),
+      text = action.text.trim();
+    if (!title || !text) throw Error('Täytä otsikko ja teksti.');
+    const moved =
+      card.stackId === action.stackId
+        ? state
+        : changeMemory(state, {
+            type: 'move',
+            id: card.id,
+            stackId: action.stackId,
+          });
+    const original = card.dilution
+      ? lines(evaluate(card.dilution.form).rows)
+      : card.answer.body;
+    if (title === card.answer.title && text === original && !card.custom)
+      return moved;
+    // Keep source-backed content separate from personal edits.
+    if (card.dilution || card.answer.mode !== 'note') {
+      const custom =
+        title === card.answer.title && text === original
+          ? undefined
+          : { title, text };
+      return {
+        ...moved,
+        cards: moved.cards.map((c) =>
+          c.id === card.id ? { ...c, custom, updatedAt: now } : c,
+        ),
+      };
+    }
+    const edited = changeMemory(moved, { type: 'editNote', id: card.id, text });
+    return {
+      ...edited,
+      cards: edited.cards.map((c) =>
+        c.id === card.id ? { ...c, answer: { ...c.answer, title } } : c,
+      ),
     };
   }
   if (action.type === 'editNote') {

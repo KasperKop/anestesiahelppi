@@ -175,7 +175,7 @@ export default function Calculator() {
     try {
       await m.act({ type: 'saveDilution', id, edit: !!edit, form: f });
       E(id);
-      N('Tallennettu pinoon Laimennukset');
+      N('Tallennettu');
     } catch (e) {
       N(e instanceof Error ? e.message : 'Tallennus epäonnistui.');
     }
@@ -413,7 +413,7 @@ export default function Calculator() {
         <Text aria-live="polite">{notice || m.error}</Text>
         {notice.startsWith('Tallennettu') && (
           <Button
-            label="Avaa Laimennukset"
+            label="Avaa tallennuksen pino"
             onPress={() =>
               router.navigate({
                 pathname: '/saved',

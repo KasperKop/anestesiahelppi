@@ -43,10 +43,14 @@ test('retrieved answer can be saved, filed, reopened after reload, renamed and u
   await user.press(view.getByRole('button', { name: 'Luo pino' }));
   await user.type(view.getByLabelText('Pinon nimi'), 'Omat aiheet');
   await user.press(view.getByRole('button', { name: 'Luo uusi pino' }));
+  await user.press(view.getByRole('button', { name: 'Järjestämättömät (1)' }));
   await user.press(
     view.getByRole('button', { name: 'Avaa kortti: Oma tietopankki' }),
   );
+  await user.press(view.getByRole('button', { name: 'Muokkaa korttia' }));
+  await user.press(view.getByRole('button', { name: 'Vaihda pinoa' }));
   await user.press(view.getByRole('button', { name: 'Omat aiheet' }));
+  await user.press(view.getByRole('button', { name: 'Tallenna muutokset' }));
   expect(stored.cards[0].stackId).toBe(stored.stacks[0].id);
   const answer = stored.cards[0].answer;
   await view.unmount();
@@ -59,11 +63,12 @@ test('retrieved answer can be saved, filed, reopened after reload, renamed and u
   expect(
     view.getByRole('button', { name: 'Avaa kortti: Oma tietopankki' }),
   ).toBeTruthy();
-  await user.press(view.getByRole('button', { name: 'Nimeä pino uudelleen' }));
+  await user.press(view.getByRole('button', { name: 'Muokkaa pinoa' }));
   await user.clear(view.getByLabelText('Pinon uusi nimi'));
   await user.type(view.getByLabelText('Pinon uusi nimi'), 'Oppiminen');
   await user.press(view.getByRole('button', { name: 'Tallenna nimi' }));
   expect(stored.stacks[0].name).toBe('Oppiminen');
+  await user.press(view.getByRole('button', { name: 'Muokkaa pinoa' }));
   await user.press(view.getByRole('button', { name: 'Poista pino' }));
   await user.press(
     view.getByRole('button', { name: 'Poista pino ja säilytä kortit' }),

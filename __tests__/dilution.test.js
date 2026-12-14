@@ -68,6 +68,14 @@ test('structured dilution survives reload and updates the same card beside perso
   };
   m = changeMemory(m, { type: 'saveDilution', id: 'd', form, edit: false });
   const old = m.cards[1];
+  m = changeMemory(m, {
+    type: 'editCard',
+    id: 'd',
+    title: 'Oma otsikko',
+    text: 'Oma merkintä',
+    stackId: null,
+  });
+  expect(m.cards[1].answer).toEqual(old.answer);
   m = decodeMemory(JSON.stringify(m));
   expect(m.cards[1].dilution.form).toEqual(form);
   expect(m.cards[1].dilution.rows[1].ug).toBe('20 µg/ml');
@@ -80,6 +88,11 @@ test('structured dilution survives reload and updates the same card beside perso
   expect(m.cards).toHaveLength(2);
   expect(m.stacks).toHaveLength(2);
   expect(m.cards[1].savedAt).toBe(old.savedAt);
+  expect(m.cards[1].stackId).toBeNull();
+  expect(m.cards[1].custom).toEqual({
+    title: 'Oma otsikko',
+    text: 'Oma merkintä',
+  });
   expect(m.cards[0].answer.body).toBe('Oma teksti');
 });
 

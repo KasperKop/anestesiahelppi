@@ -1,5 +1,3 @@
-import { savedDilution } from '@/src/dilution/model';
-import type { Form } from '@/src/dilution/math';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
@@ -15,615 +13,599 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useMemory } from '@/src/memory/context';
-import { MemoryAction } from '@/src/memory/model';
+import type { MemoryAction, SavedCard } from '@/src/memory/model';
 import { AnswerCard } from '@/src/chat/AnswerCard';
-import { Button, Input, Panel, ui } from '@/src/ui/primitives';
+import { Button, Input, ui } from '@/src/ui/primitives';
 import { Icon } from '@/src/ui/Icon';
-function DilutionTitle({ title, form }: { title: string; form: Form }) {
-  return (
-    <View style={[ui.row, { alignItems: 'center' }]}>
-      <Text style={[ui.title, { flexShrink: 1 }]}>{title}</Text>
-      <Text
-        style={{
-          fontSize: 11,
-          fontWeight: '700',
-          color: '#124D69',
-          backgroundColor: '#E5F0F5',
-          borderRadius: 12,
-          paddingHorizontal: 8,
-          paddingVertical: 4,
-        }}
-      >
-        {form.type === 'dry' ? 'KUIVA-AINE' : 'NESTE'}
-      </Text>
-    </View>
-  );
-}
+import { Deck, Shelf, Tool, display, s, Group } from '@/src/memory/Deck';
+
 export default function SavedScreen() {
   const { state, ready, busy, error, act, retry } = useMemory();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, select] = useState<string | null | undefined>();
+  const [homeList, homeMode] = useState(false),
+    [cardList, cardMode] = useState(false);
+  const [shelfIndex, setShelfIndex] = useState(0);
+  const [recent, remember] = useState<string[]>([]);
+  const [openId, setOpen] = useState('');
+  const [stackForm, form] = useState<'new' | 'rename' | null>(null);
   const [name, setName] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [rename, setRename] = useState('');
-  const [renaming, setRenaming] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
-  const [confirm, setConfirm] = useState<string | null>(null);
-  const [localError, setLocalError] = useState('');
-  const scroll = useRef<ScrollView>(null);
+  const [editing, edit] = useState(false),
+    [confirm, ask] = useState(false),
+    [picking, pick] = useState(false);
+  const [draft, update] = useState({
+    title: '',
+    text: '',
+    stackId: null as string | null,
+  });
+  const [problem, report] = useState('');
+  const [source, showSource] = useState(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const params = useLocalSearchParams();
-  const [visit, setVisit] = useState('');
+  const [visit, visited] = useState('');
   const request = params?.stackId + ':' + params?.visit;
   if (typeof params?.stackId === 'string' && request !== visit) {
-    setVisit(request);
-    setSelected(params.stackId);
-    setOpenId(null);
+    visited(request);
+    select(params.stackId || null);
+    setOpen('');
+    form(null);
+    edit(false);
+    ask(false);
   }
-
-  const stack = state.stacks.find((s) => s.id === selected);
-  const cards = state.cards
-    .filter((c) => c.stackId === selected)
-    .sort((a, b) => a.position - b.position);
+  const groups: Group[] = [
+    ...state.stacks,
+    { id: null, name: 'Järjestämättömät' },
+  ].map((g) => ({
+    ...g,
+    cards: state.cards
+      .filter((c) => c.stackId === g.id)
+      .sort((a, b) => a.position - b.position),
+  }));
+  const group = groups.find((g) => g.id === selected);
+  const list = group ? cardList : homeList;
+  const mode = group ? cardMode : homeMode;
   const opened = state.cards.find((c) => c.id === openId);
-  const siblings = opened
-    ? state.cards
-        .filter((c) => c.stackId === opened.stackId)
-        .sort((a, b) => a.position - b.position)
-    : [];
-  const index = siblings.findIndex((c) => c.id === opened?.id);
+  const destination = groups.find((g) => g.id === opened?.stackId);
+  const index = destination?.cards.findIndex((c) => c.id === openId) ?? -1;
+  const recentCards = recent
+    .map((id) => state.cards.find((c) => c.id === id))
+    .filter((c): c is SavedCard => !!c);
+  function reset() {
+    ask(false);
+    pick(false);
+    edit(false);
+    report('');
+    showSource(false);
+  }
+  function close() {
+    reset();
+    setOpen('');
+    form(null);
+  }
+  function open(c: SavedCard) {
+    reset();
+    setOpen(c.id);
+    remember([c.id, ...recent.filter((id) => id !== c.id)].slice(0, 2));
+  }
   async function perform(action: MemoryAction, done?: () => void) {
-    setLocalError('');
+    report('');
     try {
       await act(action);
-      setConfirm(null);
       done?.();
     } catch (e) {
-      setLocalError(e instanceof Error ? e.message : 'Muutos epäonnistui.');
+      report(e instanceof Error ? e.message : 'Tallennus epäonnistui.');
     }
   }
-  function top() {
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  }
-  function choose(id: string | null) {
-    setSelected(id);
-    setOpenId(null);
-    setRenaming(false);
-    setConfirm(null);
-    setLocalError('');
-    top();
-  }
-  const disabled = busy || !ready;
-  const problem = localError || error;
-  const storageNotice =
-    Platform.OS === 'web'
-      ? 'Selaintietojen poistaminen poistaa myös kortit.'
-      : 'Sovelluksen poistaminen poistaa myös paikalliset kortit.';
+  if (!ready)
+    return (
+      <SafeAreaView style={ui.page}>
+        <Text style={ui.body}>{error || 'Avataan tietopankkia…'}</Text>
+        {!!error && (
+          <Button label="Yritä avata tietopankki uudelleen" onPress={retry} />
+        )}
+      </SafeAreaView>
+    );
+  const heading = group?.name ?? 'Omat pinot';
+  const info = opened ? display(opened) : null;
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <View
+        style={[ui.page, { flex: 1, padding: 16, paddingBottom: 8, gap: 12 }]}
+        accessibilityElementsHidden={!!opened || !!stackForm}
+        importantForAccessibility={
+          opened || stackForm ? 'no-hide-descendants' : 'auto'
+        }
+        aria-hidden={!!opened || !!stackForm}
+        onTouchStart={(e) => {
+          touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+        }}
+        onTouchCancel={() => {
+          touch.current = null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!group || opened || stackForm || !start) return;
+          const dx = e.nativeEvent.pageX - start.x;
+          if (dx > 75 && dx > 2 * Math.abs(e.nativeEvent.pageY - start.y))
+            select(undefined);
+        }}
       >
-        <ScrollView
-          ref={scroll}
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          contentContainerStyle={[ui.page, { padding: 16, gap: 16 }]}
-        >
-          {!!problem && !creating && (
-            <Text accessibilityRole="alert" style={ui.body}>
-              {problem}
+        <View style={s.row}>
+          {group ? (
+            <Button
+              label="Omat pinot"
+              icon="left"
+              onPress={() => select(undefined)}
+            />
+          ) : (
+            <Text style={[ui.title, { color: '#12668A', flexShrink: 1 }]}>
+              Anestesiahelppi
             </Text>
           )}
-          {!ready && (
-            <Button
-              label={
-                error
-                  ? 'Yritä avata tietopankki uudelleen'
-                  : 'Avataan tietopankkia…'
-              }
-              disabled={!error}
-              onPress={retry}
+          <View style={s.row}>
+            <Tool
+              label="Pinot"
+              icon="layers"
+              active={!list}
+              onPress={() => mode(false)}
             />
-          )}
-          {opened ? (
-            <>
-              <Button
-                label="Takaisin kortteihin"
-                icon="left"
-                disabled={busy || editing}
+            <Tool
+              label="Lista"
+              icon="list"
+              active={list}
+              onPress={() => mode(true)}
+            />
+          </View>
+        </View>
+        <View style={s.row}>
+          <Text
+            accessibilityRole="header"
+            numberOfLines={2}
+            style={[ui.heading, { flex: 1 }]}
+          >
+            {heading}
+          </Text>
+          {!group ? (
+            <Button
+              label="Luo pino"
+              icon="plus"
+              primary
+              disabled={busy}
+              onPress={() => {
+                reset();
+                setName('');
+                form('new');
+              }}
+            />
+          ) : (
+            group.id && (
+              <Tool
+                icon="pencil"
+                label="Muokkaa pinoa"
                 onPress={() => {
-                  setOpenId(null);
-                  setConfirm(null);
-                  top();
+                  reset();
+                  setName(group.name);
+                  form('rename');
                 }}
               />
-              <Panel>
-                {opened.dilution ? (
-                  <>
-                    <Text style={ui.small}>LAIMENNUS</Text>
-                    <DilutionTitle
-                      title={opened.answer.title}
-                      form={opened.dilution.form}
-                    />
-                    <Text selectable style={ui.body}>
-                      {savedDilution(opened.dilution.form).text}
-                    </Text>
-                    <Button
-                      label="Avaa laskurissa"
-                      onPress={() =>
-                        router.navigate({
-                          pathname: '/calculator',
-                          params: {
-                            cardId: opened.id,
-                            visit: String(Date.now()),
-                          },
-                        })
-                      }
-                    />
-                    <Button
-                      label="Kopioi teksti"
-                      onPress={async () => {
-                        try {
-                          const text =
-                            opened.answer.title +
-                            '\n' +
-                            savedDilution(opened.dilution!.form).text;
-                          if (Platform.OS === 'web')
-                            await navigator.clipboard.writeText(text);
-                          else Clipboard.setString(text);
-                        } catch {
-                          setLocalError(
-                            'Kopiointi ei onnistunut. Valitse kortin teksti kopioitavaksi.',
-                          );
-                        }
-                      }}
-                    />
-                  </>
-                ) : opened.answer.mode === 'note' ? (
-                  <>
-                    <Text style={ui.small}>OMA MUISTIINPANO</Text>
-                    <Text accessibilityRole="header" style={ui.title}>
-                      {opened.answer.title}
-                    </Text>
-                    {editing ? (
-                      <>
-                        <Text nativeID="note-edit-label" style={ui.body}>
-                          Muistiinpanon teksti
-                        </Text>
-                        <TextInput
-                          accessibilityLabel="Muistiinpanon teksti"
-                          aria-labelledby="note-edit-label"
-                          aria-describedby="note-edit-help"
-                          multiline
-                          textAlignVertical="top"
-                          value={draft}
-                          onChangeText={setDraft}
-                          editable={!busy}
-                          maxLength={10000}
-                          style={[ui.input, { minHeight: 180, maxHeight: 300 }]}
-                        />
-                        <Text nativeID="note-edit-help" style={ui.small}>
-                          Tallennus päivittää tämän muistiinpanon. Älä kirjoita
-                          potilastietoja.
-                        </Text>
-                        <View style={{ flexDirection: 'row', gap: 8 }}>
-                          <View style={{ flex: 1 }}>
-                            <Button
-                              label="Tallenna muutokset"
-                              primary
-                              disabled={disabled || !draft.trim()}
-                              onPress={() => {
-                                void perform(
-                                  {
-                                    type: 'editNote',
-                                    id: opened.id,
-                                    text: draft,
-                                  },
-                                  () => {
-                                    setEditing(false);
-                                    setDraft('');
-                                  },
-                                );
-                              }}
-                            />
-                          </View>
-                          <View style={{ flex: 1 }}>
-                            <Button
-                              label="Peruuta"
-                              disabled={busy}
-                              onPress={() => {
-                                setEditing(false);
-                                setDraft('');
-                                setLocalError('');
-                              }}
-                            />
-                          </View>
-                        </View>
-                      </>
-                    ) : (
-                      <>
-                        <Text selectable style={ui.body}>
-                          {opened.answer.body}
-                        </Text>
-                        <Button
-                          label="Muokkaa tekstiä"
-                          icon="pencil"
-                          disabled={disabled}
-                          onPress={() => {
-                            setDraft(opened.answer.body);
-                            setEditing(true);
-                            setConfirm(null);
-                          }}
-                        />
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <Text style={ui.small}>KYSYMYS</Text>
-                    <Text style={ui.body}>{opened.answer.question}</Text>
-                    <AnswerCard answer={opened.answer} />
-                  </>
-                )}
-                <Text style={ui.small}>
-                  Tallennettu {new Date(opened.savedAt).toLocaleString('fi-FI')}
-                  {opened.updatedAt
-                    ? ` · Muokattu ${new Date(opened.updatedAt).toLocaleString('fi-FI')}`
-                    : ''}
-                </Text>
-                <Text style={ui.title}>Kortin järjestys</Text>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      label="Siirrä ylemmäs"
-                      icon="up"
-                      disabled={disabled || editing || index <= 0}
-                      onPress={() => {
-                        void perform({
-                          type: 'reorder',
-                          id: opened.id,
-                          direction: -1,
-                        });
-                      }}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      label="Siirrä alemmas"
-                      icon="down"
-                      disabled={
-                        disabled || editing || index === siblings.length - 1
-                      }
-                      onPress={() => {
-                        void perform({
-                          type: 'reorder',
-                          id: opened.id,
-                          direction: 1,
-                        });
-                      }}
-                    />
-                  </View>
-                </View>
-                <Text style={ui.title}>Siirrä pinoon</Text>
-                <View style={ui.row}>
-                  <Button
-                    label="Järjestämättömät"
-                    disabled={disabled || editing || opened.stackId === null}
-                    onPress={() => {
-                      void perform(
-                        { type: 'move', id: opened.id, stackId: null },
-                        () => setSelected(null),
-                      );
-                    }}
-                  />
-                  {state.stacks.map((s) => (
-                    <Button
-                      key={s.id}
-                      label={s.name}
-                      disabled={disabled || editing || opened.stackId === s.id}
-                      onPress={() => {
-                        void perform(
-                          { type: 'move', id: opened.id, stackId: s.id },
-                          () => setSelected(s.id),
-                        );
-                      }}
-                    />
-                  ))}
-                </View>
-                {!state.stacks.length && (
-                  <Text style={ui.small}>
-                    Luo ensin oma pino pinojen alkunäkymässä.
-                  </Text>
-                )}
-                {confirm === opened.id ? (
-                  <>
-                    <Text style={ui.body}>
-                      Poistetaanko tallennettu kortti?
-                    </Text>
-                    <Button
-                      label="Poista kortti pysyvästi"
-                      disabled={disabled || editing}
-                      onPress={() => {
-                        void perform({ type: 'remove', id: opened.id }, () => {
-                          setOpenId(null);
-                          top();
-                        });
-                      }}
-                    />
-                    <Button
-                      label="Peruuta"
-                      disabled={busy}
-                      onPress={() => setConfirm(null)}
-                    />
-                  </>
-                ) : (
-                  <Button
-                    label="Poista kortti"
-                    disabled={disabled || editing}
-                    onPress={() => setConfirm(opened.id)}
-                  />
-                )}
-              </Panel>
-            </>
-          ) : (
-            <>
-              {stack && (
-                <Button
-                  label="Kaikki pinot"
-                  icon="left"
-                  disabled={busy}
-                  onPress={() => choose(null)}
-                />
-              )}
-              <Text style={ui.label}>OMA TIETOPANKKI</Text>
-              <Text accessibilityRole="header" style={ui.heading}>
-                {stack?.name ?? 'Omat pinot'}
-              </Text>
-              {!stack ? (
-                <>
-                  <Text style={ui.small}>
-                    Tallennetut vastaukset ja omat muistiinpanot tällä
-                    laitteella.
-                  </Text>
-                  <View style={ui.row}>
-                    <Button
-                      label="Luo pino"
-                      icon="plus"
-                      primary
-                      disabled={disabled}
-                      onPress={() => {
-                        setName('');
-                        setLocalError('');
-                        setCreating(true);
-                      }}
-                    />
-                    <Button
-                      label={`Järjestämättömät (${state.cards.filter((c) => c.stackId === null).length})`}
-                      onPress={() => choose(null)}
-                    />
-                    {state.stacks.map((s) => (
-                      <Button
-                        key={s.id}
-                        label={`${s.name} (${state.cards.filter((c) => c.stackId === s.id).length})`}
-                        onPress={() => choose(s.id)}
-                      />
-                    ))}
-                  </View>
-                  <View style={ui.row}>
-                    <Text style={ui.title}>Järjestämättömät</Text>
-                    <Text style={ui.small}>{cards.length} korttia</Text>
-                  </View>
-                </>
-              ) : (
-                <>
-                  <Text style={ui.small}>{cards.length} korttia</Text>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <View style={{ flex: 1 }}>
-                      <Button
-                        label="Nimeä pino uudelleen"
-                        icon="pencil"
-                        disabled={disabled}
-                        onPress={() => {
-                          setRename(stack.name);
-                          setRenaming(true);
-                          setConfirm(null);
-                        }}
-                      />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Button
-                        label="Poista pino"
-                        icon="trash"
-                        disabled={disabled}
-                        onPress={() => {
-                          setConfirm(stack.id);
-                          setRenaming(false);
-                        }}
-                      />
-                    </View>
-                  </View>
-                  {renaming && (
-                    <Panel>
-                      <Input
-                        label="Pinon uusi nimi"
-                        value={rename}
-                        onChangeText={setRename}
-                      />
-                      <Button
-                        label="Tallenna nimi"
-                        primary
-                        disabled={disabled || !rename.trim()}
-                        onPress={() => {
-                          void perform(
-                            { type: 'renameStack', id: stack.id, name: rename },
-                            () => setRenaming(false),
-                          );
-                        }}
-                      />
-                      <Button
-                        label="Peruuta nimeäminen"
-                        disabled={busy}
-                        onPress={() => setRenaming(false)}
-                      />
-                    </Panel>
-                  )}
-                  {confirm === stack.id && (
-                    <Panel>
-                      <Text style={ui.body}>
-                        Poistetaanko pino? Kortit siirtyvät Järjestämättömiin.
-                      </Text>
-                      <Button
-                        label="Poista pino ja säilytä kortit"
-                        disabled={disabled}
-                        onPress={() => {
-                          void perform(
-                            { type: 'deleteStack', id: stack.id },
-                            () => choose(null),
-                          );
-                        }}
-                      />
-                      <Button
-                        label="Peruuta poisto"
-                        disabled={busy}
-                        onPress={() => setConfirm(null)}
-                      />
-                    </Panel>
-                  )}
-                </>
-              )}
-              {!cards.length && (
-                <Panel>
-                  <Text style={ui.title}>Tilaa omille korteille</Text>
-                  <Text style={ui.body}>
-                    Tallenna etusivun vastaus tai oma muistiinpano sydämellä.
-                    Avaa kortti siirtääksesi sen omaan pinoon.
-                  </Text>
-                </Panel>
-              )}
-              {cards.map((card) => (
-                <Panel key={card.id}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Avaa kortti: ${card.answer.title}`}
-                    onPress={() => {
-                      setOpenId(card.id);
-                      setEditing(false);
-                      setConfirm(null);
-                      top();
-                    }}
-                    style={{ gap: 8, minHeight: 80 }}
-                  >
-                    <Text style={ui.small}>
-                      {card.dilution
-                        ? 'LAIMENNUS'
-                        : card.answer.mode === 'note'
-                          ? 'OMA MUISTIINPANO'
-                          : card.answer.mode === 'demo'
-                            ? 'VALMIS ESIMERKKI'
-                            : 'AI-TIIVISTELMÄ'}
-                    </Text>
-                    {card.dilution ? (
-                      <DilutionTitle
-                        title={card.answer.title}
-                        form={card.dilution.form}
-                      />
-                    ) : (
-                      <Text style={ui.title}>{card.answer.title}</Text>
-                    )}
-                    {!!card.answer.question && (
-                      <Text numberOfLines={2} style={ui.small}>
-                        {card.answer.question}
-                      </Text>
-                    )}
-                    {card.dilution && (
-                      <Text style={ui.title}>
-                        {savedDilution(card.dilution.form).concentration}
-                      </Text>
-                    )}
-                    <Text
-                      numberOfLines={card.dilution ? undefined : 3}
-                      style={ui.body}
-                    >
-                      {card.dilution
-                        ? savedDilution(card.dilution.form).text
-                        : card.answer.body}
-                    </Text>
-                    <View style={ui.row}>
-                      <Text style={ui.small}>Avaa kortti</Text>
-                      <Icon name="right" size={16} />
-                    </View>
-                  </Pressable>
-                </Panel>
-              ))}
-              <Text style={ui.small}>{storageNotice}</Text>
-            </>
+            )
           )}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </View>
+        {group ? (
+          <>
+            <Text style={ui.small}>
+              {group.cards.length}{' '}
+              {group.cards.length === 1 ? 'kortti' : 'korttia'} · Palaa pinoihin
+              pyyhkäisemällä oikealle
+            </Text>
+            <Deck
+              key={String(group.id) + list}
+              group={group}
+              list={list}
+              open={open}
+            />
+          </>
+        ) : (
+          <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 24 }}>
+            <Text style={ui.small}>
+              {list
+                ? 'Valitse pino avataksesi sen.'
+                : 'Selaa pinoja sivulle ja avaa napauttamalla.'}
+            </Text>
+            <Shelf
+              key={groups.length}
+              groups={groups}
+              list={list}
+              initial={Math.min(groups.length - 1, shelfIndex)}
+              remember={(i) => {
+                setShelfIndex(i);
+              }}
+              enter={(g) => {
+                setShelfIndex(groups.indexOf(g));
+                select(g.id);
+              }}
+            />
+            {!!recentCards.length && (
+              <Text style={ui.title}>Viimeksi avatut</Text>
+            )}
+            {recentCards.map((c) => (
+              <Pressable
+                key={c.id}
+                style={[s.tile, s.row, { padding: 12 }]}
+                accessibilityRole="button"
+                onPress={() => open(c)}
+              >
+                <Icon name="note" />
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[ui.body, { fontWeight: '700' }]}
+                    numberOfLines={1}
+                  >
+                    {display(c).title}
+                  </Text>
+                  <Text style={ui.small}>
+                    {groups.find((g) => g.id === c.stackId)?.name}
+                  </Text>
+                </View>
+                <Icon name="right" />
+              </Pressable>
+            ))}
+            <Text style={ui.small}>
+              Tallennetut vastaukset ja omat muistiinpanot tällä laitteella.{' '}
+              {Platform.OS === 'web'
+                ? 'Selaintietojen poistaminen poistaa myös kortit.'
+                : 'Sovelluksen poistaminen poistaa myös paikalliset kortit.'}
+            </Text>
+          </ScrollView>
+        )}
+      </View>
       <Modal
-        visible={creating}
+        visible={!!stackForm || !!opened}
         transparent
         animationType="fade"
         onRequestClose={() => {
-          if (!busy) setCreating(false);
+          if (!busy) close();
         }}
       >
         <KeyboardAvoidingView
           style={{
             flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.4)',
-            justifyContent: 'center',
+            backgroundColor: 'rgba(16,36,49,.46)',
             padding: 16,
           }}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-          >
-            <View
-              accessibilityViewIsModal
-              style={[
-                ui.panel,
-                { width: '100%', maxWidth: 440, alignSelf: 'center' },
-              ]}
+          <SafeAreaView style={{ flex: 1, justifyContent: 'center' }}>
+            <ScrollView
+              key={String(editing) + String(confirm)}
+              keyboardShouldPersistTaps="handled"
+              style={{
+                flexGrow: 0,
+                width: '100%',
+                maxWidth: 480,
+                alignSelf: 'center',
+                borderRadius: 24,
+                backgroundColor: 'white',
+              }}
+              contentContainerStyle={{ gap: 14, padding: 16 }}
             >
-              <Text accessibilityRole="header" style={ui.title}>
-                Luo uusi pino
-              </Text>
-              <Text style={ui.body}>Pinon nimi</Text>
-              <Input label="Pinon nimi" value={name} onChangeText={setName} />
+              <View style={s.row}>
+                <Text style={[ui.title, { flex: 1 }]}>
+                  {stackForm === 'new'
+                    ? 'Luo uusi pino'
+                    : stackForm
+                      ? 'Muokkaa pinoa'
+                      : editing
+                        ? 'Muokkaa korttia'
+                        : destination?.name}
+                </Text>
+                {!confirm && (editing || stackForm === 'rename') && (
+                  <Tool
+                    label={editing ? 'Poista kortti' : 'Poista pino'}
+                    icon="trash"
+                    disabled={busy}
+                    onPress={() => ask(true)}
+                  />
+                )}
+                {opened && !editing && (
+                  <Tool
+                    label="Muokkaa korttia"
+                    icon="pencil"
+                    onPress={() => {
+                      reset();
+                      update({
+                        title: info!.title,
+                        text: info!.text,
+                        stackId: opened.stackId,
+                      });
+                      edit(true);
+                    }}
+                  />
+                )}
+                <Tool
+                  label="Sulje"
+                  icon="close"
+                  disabled={busy}
+                  onPress={close}
+                />
+              </View>
+              {confirm ? (
+                <>
+                  <Text style={ui.body}>
+                    {opened
+                      ? 'Poistetaanko kortti ”' + info?.title + '” pysyvästi?'
+                      : 'Poistetaanko pino ”' +
+                        name +
+                        '”? Kortit siirtyvät Järjestämättömiin.'}
+                  </Text>
+                  <Button
+                    label="Peruuta"
+                    onPress={() => ask(false)}
+                    disabled={busy}
+                  />
+                  <Button
+                    label={
+                      opened
+                        ? 'Poista kortti pysyvästi'
+                        : 'Poista pino ja säilytä kortit'
+                    }
+                    disabled={busy}
+                    onPress={() => {
+                      if (opened)
+                        void perform({ type: 'remove', id: opened.id }, close);
+                      else if (group?.id)
+                        void perform(
+                          { type: 'deleteStack', id: group.id },
+                          () => {
+                            close();
+                            select(undefined);
+                            setShelfIndex(0);
+                          },
+                        );
+                    }}
+                  />
+                </>
+              ) : stackForm ? (
+                <>
+                  <Text style={ui.body}>Pinon nimi</Text>
+                  <Input
+                    label={
+                      stackForm === 'new' ? 'Pinon nimi' : 'Pinon uusi nimi'
+                    }
+                    value={name}
+                    onChangeText={setName}
+                  />
+                  <Button
+                    label={
+                      stackForm === 'new' ? 'Luo uusi pino' : 'Tallenna nimi'
+                    }
+                    primary
+                    disabled={busy || !name.trim()}
+                    onPress={() => {
+                      if (stackForm === 'new') {
+                        void perform({ type: 'createStack', name }, () => {
+                          setShelfIndex(state.stacks.length);
+                          close();
+                        });
+                      } else if (group?.id)
+                        void perform(
+                          { type: 'renameStack', id: group.id, name },
+                          close,
+                        );
+                    }}
+                  />
+                  <Button label="Peruuta" disabled={busy} onPress={close} />
+                </>
+              ) : (
+                opened &&
+                info &&
+                destination &&
+                (editing ? (
+                  <>
+                    <Text style={ui.body}>Otsikko</Text>
+                    <Input
+                      label="Otsikko"
+                      value={draft.title}
+                      maxLength={Math.max(120, info.title.length)}
+                      onChangeText={(title) => update({ ...draft, title })}
+                    />
+                    <Text style={ui.body}>
+                      Teksti · Älä kirjoita potilastietoja.
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Muistiinpanon teksti"
+                      multiline
+                      textAlignVertical="top"
+                      editable={!busy}
+                      maxLength={Math.max(10000, info.text.length)}
+                      style={[ui.input, { minHeight: 130, maxHeight: 240 }]}
+                      value={draft.text}
+                      onChangeText={(text) => update({ ...draft, text })}
+                    />
+                    {(opened.dilution || opened.answer.mode !== 'note') && (
+                      <Text style={ui.small}>
+                        Muokkaat omaa tekstiä.{' '}
+                        {opened.dilution
+                          ? 'Muuta laskennan arvoja laskurissa.'
+                          : 'Alkuperäinen vastaus lähteineen säilyy.'}
+                      </Text>
+                    )}
+                    <Text style={ui.body}>Pino</Text>
+                    <Pressable
+                      style={[ui.input, s.row]}
+                      accessibilityRole="button"
+                      accessibilityLabel="Vaihda pinoa"
+                      accessibilityState={{ expanded: picking }}
+                      onPress={() => pick(!picking)}
+                    >
+                      <Text style={[ui.body, { flex: 1 }]}>
+                        {groups.find((g) => g.id === draft.stackId)?.name}
+                      </Text>
+                      <Icon name={picking ? 'up' : 'down'} />
+                    </Pressable>
+                    {picking &&
+                      groups.map((g) => (
+                        <Button
+                          key={g.id ?? 'inbox'}
+                          label={g.name}
+                          primary={draft.stackId === g.id}
+                          onPress={() => {
+                            update({ ...draft, stackId: g.id });
+                            pick(false);
+                          }}
+                        />
+                      ))}
+                    <Button
+                      label="Tallenna muutokset"
+                      primary
+                      disabled={
+                        busy || !draft.title.trim() || !draft.text.trim()
+                      }
+                      onPress={() => {
+                        const title =
+                          !opened.dilution &&
+                          opened.answer.mode === 'note' &&
+                          draft.title === info.title &&
+                          info.title === info.text.split('\n')[0].slice(0, 80)
+                            ? draft.text.trim().split('\n')[0].slice(0, 80)
+                            : draft.title;
+                        void perform(
+                          { type: 'editCard', id: opened.id, ...draft, title },
+                          () => {
+                            if (group && opened.stackId !== draft.stackId)
+                              select(draft.stackId);
+                            reset();
+                          },
+                        );
+                      }}
+                    />
+                    <Button label="Peruuta" disabled={busy} onPress={reset} />
+                    <View style={s.row}>
+                      <Text style={[ui.small, { flex: 1 }]}>
+                        Kortin järjestys
+                      </Text>
+                      <Tool
+                        icon="up"
+                        label="Siirrä ylemmäs"
+                        disabled={busy || index <= 0}
+                        onPress={() =>
+                          void perform({
+                            type: 'reorder',
+                            id: opened.id,
+                            direction: -1,
+                          })
+                        }
+                      />
+                      <Tool
+                        icon="down"
+                        label="Siirrä alemmas"
+                        disabled={busy || index >= destination.cards.length - 1}
+                        onPress={() =>
+                          void perform({
+                            type: 'reorder',
+                            id: opened.id,
+                            direction: 1,
+                          })
+                        }
+                      />
+                    </View>
+                  </>
+                ) : (
+                  <>
+                    <Text style={ui.label}>
+                      {info.kind.toLocaleUpperCase('fi')}
+                    </Text>
+                    {opened.custom && (
+                      <Text style={ui.small}>Oma muokkaus</Text>
+                    )}
+                    {(opened.answer.mode === 'note' || opened.custom) && (
+                      <>
+                        <Text accessibilityRole="header" style={ui.heading}>
+                          {info.title}
+                        </Text>
+                        <Text selectable style={ui.body}>
+                          {info.text}
+                        </Text>
+                      </>
+                    )}
+                    {opened.custom && (
+                      <Button
+                        label={
+                          source
+                            ? 'Piilota alkuperäinen'
+                            : opened.dilution
+                              ? 'Näytä laskurin tulos'
+                              : 'Näytä alkuperäinen vastaus'
+                        }
+                        onPress={() => showSource(!source)}
+                      />
+                    )}
+                    {(!opened.custom || source) &&
+                      (opened.answer.mode !== 'note' ? (
+                        <>
+                          <Text style={ui.small}>KYSYMYS</Text>
+                          <Text style={ui.body}>{opened.answer.question}</Text>
+                          <AnswerCard answer={opened.answer} />
+                        </>
+                      ) : (
+                        opened.custom && (
+                          <>
+                            <Text style={ui.title}>{opened.answer.title}</Text>
+                            <Text style={ui.body}>{info.original}</Text>
+                          </>
+                        )
+                      ))}
+                    {opened.dilution && (
+                      <>
+                        <Button
+                          label="Avaa laskurissa"
+                          onPress={() => {
+                            close();
+                            router.navigate({
+                              pathname: '/calculator',
+                              params: {
+                                cardId: opened.id,
+                                visit: String(Date.now()),
+                              },
+                            });
+                          }}
+                        />
+                        <Button
+                          label="Kopioi teksti"
+                          onPress={async () => {
+                            try {
+                              const text = info.title + '\n' + info.text;
+                              if (Platform.OS === 'web')
+                                await navigator.clipboard.writeText(text);
+                              else Clipboard.setString(text);
+                            } catch {
+                              report(
+                                'Kopiointi ei onnistunut. Valitse teksti kopioitavaksi.',
+                              );
+                            }
+                          }}
+                        />
+                      </>
+                    )}
+                    <Text style={ui.small}>
+                      Tallennettu{' '}
+                      {new Date(opened.savedAt).toLocaleString('fi-FI')}
+                      {opened.updatedAt
+                        ? ' · Muokattu ' +
+                          new Date(opened.updatedAt).toLocaleString('fi-FI')
+                        : ''}
+                    </Text>
+                    <Button label="Sulje kortti" onPress={close} />
+                  </>
+                ))
+              )}
               {!!problem && (
                 <Text accessibilityRole="alert" style={ui.body}>
                   {problem}
                 </Text>
               )}
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <View style={{ flex: 1 }}>
-                  <Button
-                    label="Peruuta"
-                    disabled={busy}
-                    onPress={() => setCreating(false)}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Button
-                    label="Luo uusi pino"
-                    primary
-                    disabled={disabled || !name.trim()}
-                    onPress={() => {
-                      void perform({ type: 'createStack', name }, () => {
-                        setCreating(false);
-                        setName('');
-                      });
-                    }}
-                  />
-                </View>
-              </View>
-            </View>
-          </ScrollView>
+            </ScrollView>
+          </SafeAreaView>
         </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>

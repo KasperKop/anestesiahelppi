@@ -56,9 +56,9 @@ it('edits the same note, preserves identity and order, and reloads the replaceme
     </MemoryProvider>,
   );
   await openFirst();
-  expect(screen.getByRole('button', { name: 'Siirrä ylemmäs' })).toBeDisabled();
+
   await fireEvent.press(
-    screen.getByRole('button', { name: 'Muokkaa tekstiä' }),
+    screen.getByRole('button', { name: 'Muokkaa korttia' }),
   );
   await fireEvent.changeText(
     screen.getByLabelText('Muistiinpanon teksti'),
@@ -83,6 +83,10 @@ it('edits the same note, preserves identity and order, and reloads the replaceme
     },
   });
   expect(stored.cards[0].updatedAt).toBeTruthy();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Muokkaa korttia' }),
+  );
+  expect(screen.getByRole('button', { name: 'Siirrä ylemmäs' })).toBeDisabled();
   await fireEvent.press(screen.getByRole('button', { name: 'Siirrä alemmas' }));
   expect(screen.getByRole('button', { name: 'Siirrä alemmas' })).toBeDisabled();
   expect(
@@ -110,7 +114,7 @@ it('cancel leaves the note untouched; empty input and failed writes do not overw
   );
   await openFirst();
   await fireEvent.press(
-    screen.getByRole('button', { name: 'Muokkaa tekstiä' }),
+    screen.getByRole('button', { name: 'Muokkaa korttia' }),
   );
   await fireEvent.changeText(
     screen.getByLabelText('Muistiinpanon teksti'),
@@ -119,7 +123,7 @@ it('cancel leaves the note untouched; empty input and failed writes do not overw
   await fireEvent.press(screen.getByRole('button', { name: 'Peruuta' }));
   expect(JSON.stringify(stored)).toBe(original);
   await fireEvent.press(
-    screen.getByRole('button', { name: 'Muokkaa tekstiä' }),
+    screen.getByRole('button', { name: 'Muokkaa korttia' }),
   );
   await fireEvent.changeText(
     screen.getByLabelText('Muistiinpanon teksti'),
