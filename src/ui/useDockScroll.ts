@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useRef } from 'react';
 import { Platform, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+
+// Standalone screens can also render outside the tab navigator.
+const InsetsContext = SafeAreaInsetsContext ?? createContext(null);
 
 export const DockContext = createContext<((compact: boolean) => void) | null>(
   null,
@@ -46,10 +49,10 @@ export function useDockScroll() {
 }
 
 export function useDockPadding(): ViewStyle {
-  const insets = useSafeAreaInsets();
+  const insets = useContext(InsetsContext);
   return Platform.OS === 'web'
     ? ({
         paddingBottom: 'calc(100px + env(safe-area-inset-bottom, 0px))',
       } as unknown as ViewStyle)
-    : { paddingBottom: 100 + insets.bottom };
+    : { paddingBottom: 100 + (insets?.bottom ?? 0) };
 }
