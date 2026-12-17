@@ -193,11 +193,7 @@ export default function Calculator() {
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[
-          ui.page,
-          { padding: 16, gap: 12 },
-          dockPadding,
-        ]}
+        contentContainerStyle={[ui.page, { padding: 16, gap: 12 }, dockPadding]}
       >
         <Text style={ui.label}>ANESTESIAHELPPI</Text>
         <Text accessibilityRole="header" style={ui.heading}>
