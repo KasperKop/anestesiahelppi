@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Icon } from '@/src/ui/Icon';
 import { Button, ui } from '@/src/ui/primitives';
 import { useSettings } from '@/src/settings/context';
 import { personalValues } from '@/src/settings/personal';
 import { drugs, resolveDrug, presetVolume } from '@/src/settings/model';
 import { SettingsNotice } from '@/src/settings/SettingsScreen';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import {
   Modal,
   useWindowDimensions,
@@ -136,10 +136,16 @@ export default function WeightCardScreen() {
   const params = useLocalSearchParams<{ weight?: string }>();
   const requestedWeight = Math.round(Number(params.weight));
   const card = weightCards[requestedWeight];
+  useFocusEffect(
+    useCallback(() => {
+      page.current?.scrollTo({ y: 0, animated: false });
+      setDetail(undefined);
+    }, [setDetail]),
+  );
 
   if (!card) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
         <View style={styles.missingContainer}>
           <Text style={styles.missingWeight}>{requestedWeight || 3} kg</Text>
           <Text style={styles.missingTitle}>Lähdetiedot puuttuvat</Text>
@@ -149,7 +155,7 @@ export default function WeightCardScreen() {
           </Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.back()}
+            onPress={() => router.navigate('/')}
             style={styles.missingButton}
           >
             <Text style={styles.missingButtonText}>Palaa painon valintaan</Text>
@@ -161,7 +167,7 @@ export default function WeightCardScreen() {
 
   if (!ready)
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
         <Text style={{ padding: 24 }}>Ladataan annosasetuksia…</Text>
       </SafeAreaView>
     );
@@ -175,7 +181,7 @@ export default function WeightCardScreen() {
     };
   });
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <ScrollView
         ref={page}
         contentContainerStyle={styles.container}
@@ -186,7 +192,7 @@ export default function WeightCardScreen() {
           <Pressable
             accessibilityLabel="Palaa painon valintaan"
             accessibilityRole="button"
-            onPress={() => router.back()}
+            onPress={() => router.navigate('/')}
             style={({ pressed }) => [
               styles.backButton,
               pressed && styles.backButtonPressed,
@@ -400,11 +406,6 @@ export default function WeightCardScreen() {
             <MedicationRow item={item} key={item.name} />
           ))}
         </View>
-        <Button
-          label="Takaisin ylös"
-          icon="up"
-          onPress={() => page.current?.scrollTo({ y: 0, animated: true })}
-        />
 
         <Text style={styles.prototypeText}>
           PORTFOLIOPROTOTYYPPI · EI KLIINISEEN KÄYTTÖÖN
@@ -586,7 +587,7 @@ const styles = StyleSheet.create({
   },
 
   medicationLabel: {
-    color: colors.textSecondary,
+    color: colors.textPrimary,
     fontSize: 14,
     fontWeight: '700',
   },

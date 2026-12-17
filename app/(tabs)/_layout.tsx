@@ -34,7 +34,12 @@ export default function TabLayout() {
             ]}
           >
             {state.routes.map((route, index) => {
-              const active = state.index === index;
+              if (route.name === 'weight-card') return null;
+              const selected = state.index === index;
+              const active =
+                selected ||
+                (route.name === 'index' &&
+                  state.routes[state.index].name === 'weight-card');
               const home = route.name === 'index';
               const settings = route.name === 'settings';
               const calculator = route.name === 'calculator';
@@ -60,7 +65,7 @@ export default function TabLayout() {
                       target: route.key,
                       canPreventDefault: true,
                     });
-                    if (!active && !event.defaultPrevented)
+                    if (!selected && !event.defaultPrevented)
                       navigation.navigate(route.name);
                   }}
                   style={({ pressed }) => ({
@@ -117,6 +122,10 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: 'Etusivu' }} />
       <Tabs.Screen name="calculator" options={{ title: 'Laskuri' }} />
       <Tabs.Screen name="settings" options={{ title: 'Asetukset' }} />
+      <Tabs.Screen
+        name="weight-card"
+        options={{ href: null, title: 'Painokortti' }}
+      />
     </Tabs>
   );
 }
