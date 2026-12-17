@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Tabs, usePathname } from 'expo-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Tabs } from 'expo-router';
 import {
   AccessibilityInfo,
   Animated,
@@ -25,8 +25,8 @@ function FloatingDock({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  const scale = useRef(new Animated.Value(1)).current;
-  const slot = useRef(new Animated.Value(index)).current;
+  const [scale] = useState(() => new Animated.Value(1));
+  const [slot] = useState(() => new Animated.Value(index));
   const [reduce, setReduce] = useState(false);
 
   useEffect(() => {
@@ -119,13 +119,12 @@ function FloatingDock({
 
 export default function TabLayout() {
   const [compact, setCompact] = useState(false);
-  const path = usePathname();
-  useEffect(() => setCompact(false), [path]);
   const keyboard = useKeyboardVisible();
   return (
     <DockContext.Provider value={setCompact}>
       <Tabs
         initialRouteName="index"
+        screenListeners={{ focus: () => setCompact(false) }}
         screenOptions={{
           headerShown: false,
           sceneStyle: { backgroundColor: colors.canvas },
