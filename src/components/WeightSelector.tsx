@@ -110,17 +110,16 @@ export function WeightSelector({
 }
 
 const styles = StyleSheet.create({
-  // The 16 px age line uses the space released by two gaps (16 → 8 px).
   container: { gap: spacing.sm, width: '100%' },
   age: { fontSize: 14, lineHeight: 16, textAlign: 'center', color: '#454B52' },
   value: {
     color: colors.textPrimary,
-    fontSize: 64,
+    fontSize: 80,
     fontWeight: '700',
     letterSpacing: -2,
     textAlign: 'center',
   },
-  unit: { fontSize: 23, fontWeight: '600', letterSpacing: 0 },
+  unit: { fontSize: 27, fontWeight: '600', letterSpacing: 0 },
   controls: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
   limits: {
     flexDirection: 'row',
@@ -150,8 +149,8 @@ const styles = StyleSheet.create({
   confirmButton: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: '#12668A',
-    borderColor: '#12668A',
+    backgroundColor: '#106589',
+    borderColor: '#106589',
     borderWidth: 1,
     borderRadius: radii.md,
     flexDirection: 'row',

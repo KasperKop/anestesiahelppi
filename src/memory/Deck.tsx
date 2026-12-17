@@ -47,13 +47,11 @@ const palette: Theme[] = [
 ];
 function theme(g: Group): Theme {
   if (g.id === null) return ['layers', '#425967', '#e3edf2'];
-  if (g.purpose === 'dilutions' || g.name === 'Laimennukset')
-    return ['drop', '#23695e', '#dff2e9'];
-  if (g.purpose === 'personal-notes' || g.name === 'Omat muistiinpanot')
-    return ['note', '#12668a', '#def1fa'];
-  if (g.name === 'Perehdytys') return palette[0];
-  if (g.name === 'Tutkimushaku') return palette[1];
-  return palette[(g.position ?? 0) % palette.length];
+  if (g.purpose === 'dilutions') return ['drop', '#23695e', '#dff2e9'];
+  if (g.purpose === 'personal-notes') return ['note', '#12668a', '#def1fa'];
+  let hash = 0;
+  for (const c of g.id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  return palette[hash % palette.length];
 }
 export function Tool({
   icon,
@@ -74,6 +72,7 @@ export function Tool({
       accessibilityLabel={label}
       disabled={disabled}
       accessibilityState={{ selected: active }}
+      aria-pressed={active}
       onPress={onPress}
       style={({ pressed }) => [
         s.tool,
@@ -105,244 +104,114 @@ export function Tool({
 export function Shelf({
   groups,
   list,
-  initial,
+
   enter,
-  remember,
 }: {
   groups: Group[];
   list: boolean;
-  initial: number;
+
   enter: (g: Group) => void;
-  remember: (n: number) => void;
 }) {
-  const rail = useRef<ScrollView>(null);
-  // Match ui.page before the first layout pass, including the desktop width cap.
-  const windowSize = useWindowDimensions();
-  const [width, setWidth] = useState(() =>
-      Math.max(1, Math.min(windowSize.width, 720) - 32),
-    ),
-    [idx, setIndex] = useState(initial);
-  const coverWidth = Math.max(1, Math.round(width * 0.88));
-  const span = coverWidth + 16;
-  function jump(i: number) {
-    rail.current?.scrollTo({ x: i * span, animated: true });
-  }
   return (
     <View
-      style={{ gap: 12 }}
-      onLayout={(e) => {
-        const measured = e.nativeEvent.layout.width;
-        if (measured > 0) setWidth(measured);
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        rowGap: 12,
       }}
     >
-      <ScrollView
-        key={String(list)}
-        horizontal={!list}
-        pagingEnabled={!list && Platform.OS === 'web'}
-        scrollEnabled={!list}
-        ref={rail}
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={list ? undefined : span}
-        decelerationRate="fast"
-        contentContainerStyle={{
-          gap: list ? 12 : 16,
-          paddingRight: list ? 0 : Math.max(0, width - coverWidth),
-          paddingTop: list ? 0 : 16,
-          paddingBottom: list ? 0 : 8,
-        }}
-        onContentSizeChange={() => {
-          if (!list && width)
-            rail.current?.scrollTo({ x: idx * span, animated: false });
-        }}
-        scrollEventThrottle={32}
-        onScroll={(e) => {
-          if (!list && width) {
-            const i = Math.max(
-              0,
-              Math.min(
-                groups.length - 1,
-                Math.round(e.nativeEvent.contentOffset.x / span),
-              ),
-            );
-            setIndex(i);
-            remember(i);
-          }
-        }}
-      >
-        {groups.map((g) => {
-          const [icon, color, bg] = theme(g),
-            n = g.cards.length;
-          const last = g.cards.reduce<SavedCard | undefined>(
-            (a, b) => (!a || b.savedAt > a.savedAt ? b : a),
-            undefined,
-          );
-          return (
-            <Pressable
-              key={g.id ?? 'inbox'}
-              accessibilityRole="button"
-              accessibilityLabel={g.name + ' (' + n + ')'}
-              onPress={() => enter(g)}
-              style={({ pressed }) => [
-                s.tile,
-                list
-                  ? s.row
-                  : {
-                      width: coverWidth,
-                      backgroundColor: color,
-                      borderWidth: 0,
-                      padding: 21,
-                      borderRadius: 24,
-                      gap: 22,
-                      boxShadow:
-                        '0 -8px 0 -3px ' +
-                        bg +
-                        ', 0 -16px 0 -7px #cbd9dc, 0 5px 8px #19374612',
-                    },
-                pressed && { opacity: 0.75 },
-              ]}
-            >
-              {!list && (
-                <View
-                  pointerEvents="none"
-                  style={[
-                    StyleSheet.absoluteFill,
-                    { overflow: 'hidden', borderRadius: 24 },
-                  ]}
-                >
-                  {[72, 92, 112].map((r) => (
-                    <View
-                      key={r}
-                      style={{
-                        position: 'absolute',
-                        right: -r - 14,
-                        top: -r - 10,
-                        width: 2 * r,
-                        height: 2 * r,
-                        borderRadius: r,
-                        borderWidth: 1,
-                        borderColor: '#ffffff18',
-                      }}
-                    />
-                  ))}
-                </View>
-              )}
-              <View style={s.row}>
-                <View
-                  style={[s.tool, { backgroundColor: list ? bg : '#ffffff25' }]}
-                >
-                  <Icon name={icon} color={list ? color : 'white'} />
-                </View>
-                {!list && (
-                  <Text
-                    style={[
-                      ui.small,
-                      {
-                        color: 'white',
-                        fontWeight: '600',
-                        backgroundColor: '#ffffff24',
-                        paddingVertical: 5,
-                        paddingHorizontal: 11,
-                        borderRadius: 30,
-                      },
-                    ]}
-                  >
+      {groups.map((g, i) => {
+        const [icon, color] = theme(g),
+          n = g.cards.length,
+          big = i === 0;
+        return (
+          <Pressable
+            key={g.id ?? 'unfiled'}
+            accessibilityRole="button"
+            accessibilityLabel={g.name + ' (' + n + ')'}
+            onPress={() => enter(g)}
+            style={({ pressed }) => [
+              {
+                opacity: pressed ? 0.8 : 1,
+                width:
+                  big || list || (i === groups.length - 1 && i % 2 === 1)
+                    ? '100%'
+                    : '48.4%',
+              },
+              list
+                ? [s.row, s.tile]
+                : {
+                    overflow: 'hidden',
+                    minHeight: big ? 185 : 122,
+                    padding: big ? 20 : 13,
+                    backgroundColor: color,
+                    borderRadius: big ? 22 : 16,
+                    justifyContent: 'space-between',
+                    gap: 12,
+                  },
+            ]}
+          >
+            {list ? (
+              <>
+                <Icon name={icon} color={color} />
+                <View style={{ flex: 1 }}>
+                  <Text style={ui.title}>{g.name}</Text>
+                  <Text style={ui.small}>
                     {n} {n === 1 ? 'kortti' : 'korttia'}
                   </Text>
-                )}
-              </View>
-              <View style={{ flex: 1, gap: 6, justifyContent: 'center' }}>
-                <Text
-                  style={
-                    list
-                      ? ui.title
-                      : [
-                          ui.heading,
-                          {
-                            color: 'white',
-                            fontSize: Math.max(22, Math.min(27, width * 0.069)),
-                          },
-                        ]
-                  }
-                >
-                  {g.name}
-                </Text>
-                <Text
-                  style={[
-                    ui.small,
-                    !list && { color: '#ffffffe6', fontSize: 14 },
-                  ]}
-                  numberOfLines={2}
-                >
-                  {list
-                    ? n + (n === 1 ? ' kortti' : ' korttia')
-                    : last
-                      ? 'Viimeisin: ' + display(last).title
-                      : 'Ei vielä kortteja'}
-                </Text>
-              </View>
-              {list ? (
-                <Icon name="next" />
-              ) : (
-                <View
-                  style={[
-                    s.row,
-                    {
-                      borderTopWidth: 1,
-                      borderTopColor: '#ffffff50',
-                      paddingTop: 14,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[ui.buttonText, { color: 'white', fontSize: 14 }]}
-                  >
-                    Avaa pino
-                  </Text>
-                  <Icon name="next" color="white" />
                 </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      {!list && groups.length > 1 && (
-        <View style={[s.row, { justifyContent: 'center', gap: 16 }]}>
-          <Tool
-            icon="previous"
-            label="Edellinen pino"
-            disabled={!idx}
-            onPress={() => jump(idx - 1)}
-          />
-          {groups.length > 9 ? (
-            <Text style={ui.small}>
-              {idx + 1} / {groups.length}
-            </Text>
-          ) : (
-            <View style={[s.row, { gap: 6 }]}>
-              {groups.map((g, i) => (
-                <View
-                  key={g.id ?? 'inbox'}
+                <Icon name="next" />
+              </>
+            ) : (
+              <>
+                {[0, 1].map((j) => (
+                  <View
+                    key={j}
+                    pointerEvents="none"
+                    style={{
+                      position: 'absolute',
+                      width: 190,
+                      height: 190,
+                      borderWidth: 28,
+                      borderRadius: 95,
+                      borderColor: '#ffffff13',
+                      right: -90 - 45 * j,
+                      bottom: -88 + 54 * j,
+                    }}
+                  />
+                ))}
+                <View style={s.row}>
+                  <Icon name={icon} color="white" />
+                  <Text style={{ color: 'white', fontWeight: '700' }}>{n}</Text>
+                </View>
+                <Text
                   style={{
-                    height: 7,
-                    width: i === idx ? 21 : 7,
-                    borderRadius: 6,
-                    backgroundColor: i === idx ? '#12668A' : '#BACBD1',
+                    fontWeight: '700',
+                    fontSize: big ? 24 : 16,
+                    color: 'white',
+                    letterSpacing: -0.4,
                   }}
-                />
-              ))}
-            </View>
-          )}
-          <Tool
-            icon="next"
-            label="Seuraava pino"
-            disabled={idx >= groups.length - 1}
-            onPress={() => jump(idx + 1)}
-          />
-        </View>
-      )}
+                >
+                  {g.id === null ? 'Järjestämät\u00adtömät' : g.name}
+                </Text>
+                {big && (
+                  <View style={[s.row, { justifyContent: 'flex-start' }]}>
+                    <Text style={{ color: 'white', fontWeight: '600' }}>
+                      Avaa pino
+                    </Text>
+                    <Icon name="right" color="white" size={18} />
+                  </View>
+                )}
+              </>
+            )}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
+
 export function Deck({
   group,
   list,
@@ -363,7 +232,7 @@ export function Deck({
   const step = Math.round(
     Math.min(
       Math.max(254, height),
-      Math.max(254, Math.min(290, windowHeight * 0.32) + 68),
+      Math.max(254, Math.min(310, windowHeight * 0.36) + 16),
     ),
   );
   const webDeck = Platform.OS === 'web' && !list;
@@ -458,7 +327,7 @@ export function Deck({
                     : webDeck
                       ? ({
                           position: 'sticky',
-                          top: 0,
+                          top: Math.min(j, 2) * 9,
                           height: step,
                           paddingBottom: 16,
                           zIndex: j + 1,

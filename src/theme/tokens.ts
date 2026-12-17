@@ -1,12 +1,12 @@
 export const colors = {
-  canvas: '#F7F3EB',
+  canvas: '#F8F5EE',
   surface: '#FFFFFF',
-  supportingSurface: '#EAF6FC',
+  supportingSurface: '#E4F2F8',
   interactive: '#2DAAE1',
   interactivePressed: '#1687BA',
-  textPrimary: '#202124',
-  textSecondary: '#6B7280',
-  border: '#C8E8F7',
+  textPrimary: '#172933',
+  textSecondary: '#51646E',
+  border: '#D7E1E4',
   critical: '#D92D20',
 } as const;
 

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { router } from 'expo-router';
 import {
+  useWindowDimensions,
   Linking,
   Pressable,
   ScrollView,
@@ -141,6 +142,8 @@ function Card({
   );
 }
 export default function ResuscitationScreen() {
+  const { width, fontScale } = useWindowDimensions();
+  const vertical = width / fontScale < 370;
   const [selected, setSelected] = useState(1),
     [sources, setSources] = useState(false),
     [error, setError] = useState(false);
@@ -179,7 +182,11 @@ export default function ResuscitationScreen() {
               accessibilityRole="tab"
               accessibilityLabel={a.label}
               accessibilityState={{ selected: i === selected }}
-              style={[s.tab, i === selected && s.active]}
+              style={[
+                s.tab,
+                i === 0 && { flex: 1.55 },
+                i === selected && s.active,
+              ]}
               onPress={() => {
                 setSelected(i);
                 setSources(false);
@@ -226,12 +233,13 @@ export default function ResuscitationScreen() {
                 Arvioi rytmi
               </Text>
             </View>
-            <View style={s.branches}>
-              <View style={s.column}>
+            <View style={[s.branches, vertical && { flexDirection: 'column' }]}>
+              <View style={vertical ? undefined : s.column}>
                 <Card section={g.branches[0]} branch />
               </View>
-              <View style={s.column}>
+              <View style={vertical ? undefined : s.column}>
                 <Card section={g.branches[1]} branch />
+
                 {child && (
                   <Pressable
                     accessibilityRole="link"

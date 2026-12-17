@@ -1,4 +1,6 @@
 import {
+  Pill,
+  LayoutGrid,
   ChevronLeft,
   ChevronRight,
   Droplet,
@@ -35,6 +37,8 @@ import {
 import { View } from 'react-native';
 
 const icons = {
+  pill: Pill,
+  grid: LayoutGrid,
   previous: ChevronLeft,
   next: ChevronRight,
   drop: Droplet,

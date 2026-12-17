@@ -10,7 +10,7 @@ Ensimmäinen harrastus- ja portfolioprojektini: anestesiahoitotyön aiheista syn
 
 ## Mitä sovelluksella voi tehdä?
 
-- **Painokortti:** valitse paino (3–30 kg) ja avaa kortti. Asetuksissa voit muuttaa anestesialääkkeiden painokohtaisia annoksia ja palauttaa oletukset.
+- **Painokortti:** valitse paino (3–30 kg) ja avaa kortti. Lääkeryhmiin pääsee suoraan sivun yläosan linkeistä. Asetuksissa voit muuttaa anestesialääkkeiden painokohtaisia annoksia ja palauttaa oletukset.
 - **Laimennuslaskuri:** syötä kuiva-aineen tai liuoksen tiedot, lisää tarvittaessa laimennusvaihe ja tallenna laskelma Laimennukset-pinoon.
 - **Tutkimushaku ja omat pinot:** kysy lähteistä, tarkista viitteet ja tallenna vastaus. Voit myös kirjoittaa oman muistiinpanon ja järjestää kortit pinoihin.
 - **Elvytys ja hätätilanteet:** selaa kolmen ikäryhmän elvytystiivistelmiä ja 12 hätätilannekorttia.
@@ -21,7 +21,8 @@ Selainversio on julkaistu kokeiltavaksi. Sovellus on edelleen prototyyppi; erill
 
 1. Valitse etusivulla paino ja paina **Näytä painokortti**.
 2. Avaa alapalkista **Laskuri** ja kokeile laimennuksen laskemista omilla esimerkkiarvoilla.
-3. Palaa etusivulle, kirjoita oma muistiinpano ja tallenna se. Löydät sen kohdasta **Omat pinot**.
+3. Palaa etusivulle, valitse **Luo muistiinpano** ja tallenna teksti. Avaa kortti suoraan tallennuskuittauksesta tai etsi se kohdasta **Omat pinot**.
+4. Avaa pino ja kokeile kortti- ja listanäkymää. Sovellus muistaa valinnan tällä laitteella.
 
 Demon yhteinen käyttöraja on 50 pyyntöä vuorokaudessa ja vähintään minuutti pyyntöjen välillä. Tutkimushaku tarvitsee toimivan yhteyden chat-palveluun. Kortit tallentuvat paikallisesti: selaintietojen poistaminen poistaa myös kortit.
 

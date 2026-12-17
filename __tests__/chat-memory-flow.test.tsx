@@ -33,6 +33,7 @@ test('retrieved answer can be saved, filed, reopened after reload, renamed and u
       <SavedScreen />
     </MemoryProvider>,
   );
+  await user.press(view.getByRole('button', { name: 'Tutkimushaku' }));
   await user.type(
     view.getByLabelText('Kysymys chatille'),
     'Miten tallennan vastauksen?',

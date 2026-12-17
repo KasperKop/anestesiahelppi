@@ -16,6 +16,7 @@ export default function Calculator() {
     [edit, E] = useState(''),
     [seen, S] = useState<Record<string, boolean>>({}),
     [notice, N] = useState(''),
+    [preview, setPreview] = useState(false),
     [formula, Q] = useState(false),
     [clear, C] = useState(false);
   const key = params.cardId + ':' + params.visit;
@@ -23,6 +24,7 @@ export default function Calculator() {
     setLoaded(key);
     let c = m.state.cards.find((x) => x.id === params.cardId);
     if (c?.dilution) {
+      setPreview(false);
       F(c.dilution.form);
       E(c.id);
       N('');
@@ -34,6 +36,7 @@ export default function Calculator() {
     last = rows[rows.length - 1],
     dry = f.type === 'dry';
   function change(next: Form) {
+    setPreview(false);
     F(next);
     N('');
     C(false);
@@ -362,11 +365,16 @@ export default function Calculator() {
                 {last.warning || 'Tarkista arvot'}
               </Text>
             )}
-            <Panel>
-              <Text style={ui.small}>MUISTIINPANON ESIKATSELU · LAIMENNUS</Text>
-              <Text style={ui.title}>{f.name}</Text>
-              <Text>{lines(rows)}</Text>
-            </Panel>
+            <Button
+              label={preview ? 'Sulje esikatselu' : 'Esikatsele muistiinpanoa'}
+              onPress={() => setPreview(!preview)}
+            />
+            {preview && (
+              <Panel>
+                <Text style={ui.title}>{f.name}</Text>
+                <Text selectable>{lines(rows)}</Text>
+              </Panel>
+            )}
           </>
         )}
         <Button
@@ -382,7 +390,10 @@ export default function Calculator() {
               : 'Kirjoita valmisteen nimi tallentaaksesi.'}
           </Text>
         )}
-        <Button label="Näytä laskenta" onPress={() => Q(!formula)} />
+        <Button
+          label={formula ? 'Piilota laskenta' : 'Näytä laskenta'}
+          onPress={() => Q(!formula)}
+        />
         {formula && (
           <Panel>
             {rows.map((r, i) => (

@@ -56,10 +56,14 @@ it('saves, reloads and restores a custom dose', async () => {
     await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
   );
   await screen.findByText('Muokattu');
-  await fireEvent.press(screen.getByLabelText('Palauta kaikki oletukset'));
+  await fireEvent.press(
+    screen.getByLabelText('Palauta valmiiden lääkkeiden oletusannokset'),
+  );
   await fireEvent.press(screen.getByLabelText('Peruuta'));
   expect(write).toHaveBeenCalledTimes(1);
-  await fireEvent.press(screen.getByLabelText('Palauta kaikki oletukset'));
+  await fireEvent.press(
+    screen.getByLabelText('Palauta valmiiden lääkkeiden oletusannokset'),
+  );
   await fireEvent.press(screen.getByLabelText('Palauta oletukset'));
   await waitFor(() => expect(write).toHaveBeenLastCalledWith(emptySettings()));
   expect(screen.queryByText('Muokattu')).toBeNull();

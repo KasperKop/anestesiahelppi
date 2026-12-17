@@ -31,11 +31,17 @@ test('draft survives mode switches and saved note reopens from its automatic sta
       <ChatPanel />
     </MemoryProvider>,
   );
+  await fireEvent.press(screen.getByRole('button', { name: 'Tutkimushaku' }));
   await fireEvent.changeText(
     screen.getByLabelText('Kysymys chatille'),
     'Keskeneräinen kysymys',
   );
-  await fireEvent.press(screen.getByRole('tab', { name: 'Luo muistiinpano' }));
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Takaisin etusivulle' }),
+  );
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Luo muistiinpano' }),
+  );
   expect(
     screen.getByRole('button', { name: 'Tallenna muistiinpano' }),
   ).toBeDisabled();
@@ -43,11 +49,19 @@ test('draft survives mode switches and saved note reopens from its automatic sta
     screen.getByLabelText('Oma muistiinpano'),
     'Oma muistilista\nTarkista välineet.',
   );
-  await fireEvent.press(screen.getByRole('tab', { name: 'Tutkimushaku' }));
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Takaisin etusivulle' }),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Tutkimushaku' }));
   expect(screen.getByLabelText('Kysymys chatille')).toHaveDisplayValue(
     'Keskeneräinen kysymys',
   );
-  await fireEvent.press(screen.getByRole('tab', { name: 'Luo muistiinpano' }));
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Takaisin etusivulle' }),
+  );
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Luo muistiinpano' }),
+  );
   expect(screen.getByLabelText('Oma muistiinpano')).toHaveDisplayValue(
     'Oma muistilista\nTarkista välineet.',
   );
@@ -90,7 +104,9 @@ test('failed save retains draft and retry creates only one note', async () => {
       <ChatPanel />
     </MemoryProvider>,
   );
-  await fireEvent.press(screen.getByRole('tab', { name: 'Luo muistiinpano' }));
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Luo muistiinpano' }),
+  );
   await fireEvent.changeText(
     screen.getByLabelText('Oma muistiinpano'),
     'Säilytä teksti',

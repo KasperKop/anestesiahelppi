@@ -20,7 +20,12 @@ export const referenceUrl =
 
 export default function EmergenciesScreen() {
   const [index, setIndex] = useState(0);
-  const [panel, setPanel] = useState<'list' | 'details' | null>(null);
+  const [panel, setPanel] = useState<'list' | 'details' | null>('list');
+  const [initial, setInitial] = useState(true);
+  function back() {
+    if (initial) router.replace('/');
+    else setPanel(null);
+  }
   const [linkError, setLinkError] = useState(false);
   const { height, width } = useWindowDimensions();
   const [pageWidth, setPageWidth] = useState(Math.min(width, 620) - 28);
@@ -40,6 +45,7 @@ export default function EmergenciesScreen() {
     const target = Math.max(0, Math.min(count - 1, next));
     selectedIndex.current = target;
     setIndex(target);
+    setInitial(false);
     setPanel(null);
     setLinkError(false);
     pager.current?.scrollTo({ x: target * pageWidth, animated: true });
@@ -200,18 +206,22 @@ export default function EmergenciesScreen() {
       <Modal
         visible={panel !== null}
         animationType="slide"
-        onRequestClose={() => setPanel(null)}
+        onRequestClose={back}
       >
         <SafeAreaView style={s.safe}>
           <View style={s.container}>
             <View style={s.header}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Takaisin korttiin"
-                onPress={() => setPanel(null)}
+                accessibilityLabel={
+                  initial ? 'Takaisin etusivulle' : 'Takaisin korttiin'
+                }
+                onPress={back}
                 style={s.button}
               >
-                <Text style={s.link}>‹ Takaisin korttiin</Text>
+                <Text style={s.link}>
+                  ‹ {initial ? 'Etusivu' : 'Takaisin korttiin'}
+                </Text>
               </Pressable>
             </View>
             <ScrollView
@@ -229,9 +239,14 @@ export default function EmergenciesScreen() {
                       key={item.id}
                       accessibilityRole="button"
                       accessibilityLabel={`${itemIndex + 1}. ${item.title}`}
-                      accessibilityState={{ selected: itemIndex === index }}
+                      accessibilityState={{
+                        selected: !initial && itemIndex === index,
+                      }}
                       onPress={() => select(itemIndex)}
-                      style={[s.listItem, itemIndex === index && s.selected]}
+                      style={[
+                        s.listItem,
+                        !initial && itemIndex === index && s.selected,
+                      ]}
                     >
                       <Text style={s.numberText}>
                         {String(itemIndex + 1).padStart(2, '0')}

@@ -335,7 +335,7 @@ export default function SettingsScreen() {
                     })}
                   </View>
                   <Button
-                    label="Palauta kaikki oletukset"
+                    label="Palauta valmiiden lääkkeiden oletusannokset"
                     disabled={!count || busy}
                     onPress={() => setConfirmReset(true)}
                   />
@@ -357,11 +357,12 @@ export default function SettingsScreen() {
         <View style={styles.overlay}>
           <View accessibilityViewIsModal style={styles.dialog}>
             <Text accessibilityRole="header" style={ui.title}>
-              Palautetaanko oletukset?
+              Palautetaanko valmiiden lääkkeiden annokset?
             </Text>
             <Text style={ui.body}>
               {count} lääkkeen muutos poistetaan. Alkuperäiset annokset
-              palautuvat. Muistiinpanot ja tallennetut kortit säilyvät.
+              palautuvat. Omat lääkkeet, muistiinpanot ja tallennetut kortit
+              säilyvät.
             </Text>
             <Button
               primary

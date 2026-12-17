@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Icon } from '@/src/ui/Icon';
 import { Button, ui } from '@/src/ui/primitives';
 import { useSettings } from '@/src/settings/context';
@@ -50,11 +50,9 @@ function DataRow({ compact, inverted, label, unit, value }: DataRowProps) {
 }
 
 function MedicationRow({
-  inverted,
   item,
   onShowDefault,
 }: {
-  inverted?: boolean;
   item: MedicationValue & { modified?: boolean; defaultValue?: string };
   onShowDefault?: () => void;
 }) {
@@ -69,37 +67,23 @@ function MedicationRow({
             hitSlop: { top: 5, bottom: 5, left: 0, right: 0 },
           }
         : {})}
-      style={[styles.medicationRow, inverted && styles.invertedMedicationRow]}
+      style={styles.medicationRow}
     >
       {item.modified && (
         <View pointerEvents="none" style={{ position: 'absolute', left: -9 }}>
           <Icon name="pencil" size={10} color="#704600" />
         </View>
       )}
-      <Text
-        numberOfLines={1}
-        style={[
-          styles.medicationLabel,
-          inverted && styles.invertedMedicationText,
-        ]}
-      >
-        {item.name}
-      </Text>
-      <Text
-        numberOfLines={1}
-        style={[
-          styles.medicationValue,
-          inverted && styles.invertedMedicationText,
-        ]}
-      >
-        {item.value}
-      </Text>
+      <Text style={[styles.medicationLabel]}>{item.name}</Text>
+      <Text style={[styles.medicationValue]}>{item.value}</Text>
     </Row>
   );
 }
 
 export default function WeightCardScreen() {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const page = useRef<ScrollView>(null);
+  const offsets = useRef([0, 0]);
   const narrow = width < 370;
   const { settings, ready } = useSettings();
   const [detail, setDetail] = useState<{
@@ -145,6 +129,7 @@ export default function WeightCardScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
+        ref={page}
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
@@ -201,8 +186,52 @@ export default function WeightCardScreen() {
           </View>
         </View>
 
-        <View style={styles.grid}>
-          <View style={styles.column}>
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          {['Anestesialääkkeet', 'Elvytyslääkkeet'].map((label, i) => (
+            <Pressable
+              accessibilityRole="button"
+              key={label}
+              onPress={() =>
+                page.current?.scrollTo({
+                  y: offsets.current[i],
+                  animated: true,
+                })
+              }
+              style={{
+                flex: 1,
+                minHeight: 48,
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'row',
+                gap: 4,
+              }}
+            >
+              <Icon
+                name={i ? 'activity' : 'pill'}
+                size={18}
+                color={i ? '#ae2b21' : '#106589'}
+              />
+              <Text
+                style={{
+                  flexShrink: 1,
+                  fontSize: 14,
+                  fontWeight: '700',
+                  textAlign: 'center',
+                  color: i ? '#ae2b21' : '#106589',
+                }}
+              >
+                {label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <View
+          style={[
+            styles.grid,
+            width / fontScale < 365 && { flexDirection: 'column' },
+          ]}
+        >
+          <View style={width / fontScale < 365 ? undefined : styles.column}>
             <View style={[styles.sectionCard, styles.clinicalCard]}>
               <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
                 <View
@@ -230,100 +259,8 @@ export default function WeightCardScreen() {
                 value={card.endotrachealTube}
               />
             </View>
-
-            <View
-              style={[
-                styles.sectionCard,
-                styles.placeholderCard,
-                !!settings.personal?.length && { height: 334 },
-              ]}
-            >
-              <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
-                <View
-                  style={[
-                    styles.sectionIcon,
-                    narrow && styles.smallSectionIcon,
-                  ]}
-                >
-                  <Text style={styles.sectionIconText}>Rx</Text>
-                </View>
-                <View style={styles.headingCopy}>
-                  <Text style={styles.sectionEyebrow}>ANESTESIA</Text>
-                  <Text style={styles.sectionTitle}>Lääkitys</Text>
-                </View>
-              </View>
-              {settings.personal?.length ? (
-                <ScrollView
-                  nestedScrollEnabled
-                  style={{ flex: 1 }}
-                  accessibilityLabel="Anestesialääkkeiden luettelo"
-                  persistentScrollbar
-                >
-                  {medicines.map((item) => (
-                    <MedicationRow
-                      key={item.id}
-                      item={item}
-                      onShowDefault={() => setDetail(item)}
-                    />
-                  ))}
-                  {settings.personal.map((d) => {
-                    const result = personalValues(d, card.weight);
-                    return (
-                      <View
-                        key={d.id}
-                        style={[
-                          styles.medicationRow,
-                          { flexWrap: 'wrap', paddingVertical: 5, gap: 3 },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.medicationLabel,
-                            { flexGrow: 1, flexShrink: 1, flexBasis: 55 },
-                          ]}
-                        >
-                          {d.name}
-                        </Text>
-                        <View
-                          style={{
-                            alignItems: 'flex-end',
-                            maxWidth: '100%',
-                            marginLeft: 'auto',
-                          }}
-                        >
-                          <Text
-                            style={[styles.medicationValue, { fontSize: 11 }]}
-                          >
-                            {result.value}
-                          </Text>
-                          <Text
-                            style={{
-                              color: colors.textSecondary,
-                              fontSize: 10,
-                            }}
-                          >
-                            {result.volume}
-                          </Text>
-                        </View>
-                      </View>
-                    );
-                  })}
-                </ScrollView>
-              ) : (
-                <>
-                  {medicines.map((item) => (
-                    <MedicationRow
-                      item={item}
-                      key={item.name}
-                      onShowDefault={() => setDetail(item)}
-                    />
-                  ))}
-                </>
-              )}
-            </View>
           </View>
-
-          <View style={styles.column}>
+          <View style={width / fontScale < 365 ? undefined : styles.column}>
             <View style={[styles.sectionCard, styles.clinicalCard]}>
               <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
                 <View
@@ -353,28 +290,93 @@ export default function WeightCardScreen() {
                 value={card.tidalVolume}
               />
             </View>
-
-            <View style={[styles.sectionCard, styles.emergencyCard]}>
-              <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
-                <View
-                  style={[
-                    styles.emergencyIcon,
-                    narrow && styles.smallSectionIcon,
-                  ]}
-                >
-                  <Icon name="activity" size={20} color={colors.critical} />
-                </View>
-                <View style={styles.headingCopy}>
-                  <Text style={styles.emergencyEyebrow}>ELVYTYS</Text>
-                  <Text style={styles.emergencyTitle}>Lääkitys</Text>
-                </View>
-              </View>
-              {card.emergencyValues.map((item) => (
-                <MedicationRow inverted item={item} key={item.name} />
-              ))}
-            </View>
           </View>
         </View>
+        <View
+          onLayout={(e) => {
+            offsets.current[0] = e.nativeEvent.layout.y;
+          }}
+          style={[styles.sectionCard, styles.placeholderCard]}
+        >
+          <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
+            <Icon name="pill" size={22} />
+            <View style={styles.headingCopy}>
+              <Text style={styles.sectionTitle}>Anestesialääkitys</Text>
+            </View>
+          </View>
+          {medicines.map((item) => (
+            <MedicationRow
+              key={item.id}
+              item={item}
+              onShowDefault={() => setDetail(item)}
+            />
+          ))}
+          {settings.personal?.map((d) => {
+            const result = personalValues(d, card.weight);
+            return (
+              <View
+                key={d.id}
+                style={[
+                  styles.medicationRow,
+                  { flexWrap: 'wrap', paddingVertical: 5, gap: 3 },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.medicationLabel,
+                    { flexGrow: 1, flexShrink: 1, flexBasis: 55 },
+                  ]}
+                >
+                  {d.name}
+                </Text>
+                <View
+                  style={{
+                    alignItems: 'flex-end',
+                    maxWidth: '100%',
+                    marginLeft: 'auto',
+                  }}
+                >
+                  <Text style={[styles.medicationValue, { fontSize: 14 }]}>
+                    {result.value}
+                  </Text>
+                  <Text
+                    style={{
+                      color: colors.textSecondary,
+                      fontSize: 13,
+                    }}
+                  >
+                    {result.volume}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+        <View
+          onLayout={(e) => {
+            offsets.current[1] = e.nativeEvent.layout.y;
+          }}
+          style={[styles.sectionCard, styles.placeholderCard]}
+        >
+          <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
+            <View
+              style={[styles.emergencyIcon, narrow && styles.smallSectionIcon]}
+            >
+              <Icon name="activity" size={20} color={colors.critical} />
+            </View>
+            <View style={styles.headingCopy}>
+              <Text style={styles.emergencyTitle}>Elvytyslääkitys</Text>
+            </View>
+          </View>
+          {card.emergencyValues.map((item) => (
+            <MedicationRow item={item} key={item.name} />
+          ))}
+        </View>
+        <Button
+          label="Takaisin ylös"
+          icon="up"
+          onPress={() => page.current?.scrollTo({ y: 0, animated: true })}
+        />
 
         <Text style={styles.prototypeText}>
           PORTFOLIOPROTOTYYPPI · EI KLIINISEEN KÄYTTÖÖN
@@ -488,13 +490,8 @@ const styles = StyleSheet.create({
   placeholderCard: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    minHeight: 334,
   },
-  emergencyCard: {
-    backgroundColor: colors.critical,
-    borderColor: colors.critical,
-    minHeight: 334,
-  },
+
   sectionHeadingRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -528,13 +525,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 38,
   },
-  emergencyEyebrow: {
-    color: colors.surface,
-    fontSize: 8,
-    fontWeight: '900',
-    letterSpacing: 0.7,
-  },
-  emergencyTitle: { color: colors.surface, fontSize: 17, fontWeight: '900' },
+
+  emergencyTitle: { color: '#ae2b21', fontSize: 17, fontWeight: '900' },
   dataRow: {
     alignItems: 'flex-start',
     borderBottomColor: '#E6EBED',
@@ -560,26 +552,29 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    minHeight: 34,
+    minHeight: 44,
+    paddingVertical: 6,
     paddingHorizontal: 4,
   },
-  invertedMedicationRow: { borderBottomColor: 'rgba(255,255,255,0.2)' },
+
   medicationLabel: {
     color: colors.textSecondary,
     flex: 1,
-    fontSize: 9,
+    fontSize: 14,
     fontWeight: '700',
   },
   medicationValue: {
     color: colors.textPrimary,
-    fontSize: 9,
+    fontSize: 15,
+    maxWidth: '55%',
+    textAlign: 'right',
     fontWeight: '900',
     marginLeft: 4,
   },
-  invertedMedicationText: { color: colors.surface },
+
   prototypeText: {
     color: colors.textSecondary,
-    fontSize: 8,
+    fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.7,
     textAlign: 'center',

@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { readBrowseMode, writeBrowseMode } from '@/src/memory/browse';
 import {
   Clipboard,
   KeyboardAvoidingView,
@@ -23,10 +24,25 @@ import { Deck, Shelf, Tool, display, s, Group } from '@/src/memory/Deck';
 
 export default function SavedScreen() {
   const { state, ready, busy, error, act, retry } = useMemory();
+  const shelf = useRef<ScrollView>(null);
   const [selected, select] = useState<string | null | undefined>();
   const [homeList, homeMode] = useState(false),
     [cardList, cardMode] = useState(false);
-  const [shelfIndex, setShelfIndex] = useState(0);
+  const chosen = useRef(false);
+  useEffect(() => {
+    let mounted = true;
+    void readBrowseMode().then((value) => {
+      if (mounted && !chosen.current) cardMode(value);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  function switchCards(list: boolean) {
+    chosen.current = true;
+    cardMode(list);
+    void writeBrowseMode(list);
+  }
   const [recent, remember] = useState<string[]>([]);
   const [openId, setOpen] = useState('');
   const [stackForm, form] = useState<'new' | 'rename' | null>(null);
@@ -48,7 +64,10 @@ export default function SavedScreen() {
   if (typeof params?.stackId === 'string' && request !== visit) {
     visited(request);
     select(params.stackId || null);
-    setOpen('');
+    setOpen(typeof params.cardId === 'string' ? params.cardId : '');
+    pick(false);
+    showSource(false);
+    report('');
     form(null);
     edit(false);
     ask(false);
@@ -106,53 +125,35 @@ export default function SavedScreen() {
       </SafeAreaView>
     );
 
-  function header(
-    group: Group | undefined,
-    list: boolean,
-    mode: (list: boolean) => void,
-  ) {
+  function header(group?: Group) {
     return (
       <>
         <View style={s.row}>
-          {group ? (
-            <Button
+          {group && (
+            <Tool
               label="Omat pinot"
               icon="left"
               onPress={() => select(undefined)}
             />
-          ) : (
-            <Text style={[ui.title, { color: '#12668A', flexShrink: 1 }]}>
-              Anestesiahelppi
-            </Text>
           )}
-          <View style={s.row}>
-            <Tool
-              label="Pinot"
-              icon="layers"
-              active={!list}
-              onPress={() => mode(false)}
-            />
-            <Tool
-              label="Lista"
-              icon="list"
-              active={list}
-              onPress={() => mode(true)}
-            />
-          </View>
-        </View>
-        <View style={s.row}>
           <Text
             accessibilityRole="header"
             numberOfLines={2}
-            style={[ui.heading, { flex: 1 }]}
+            style={[ui.heading, { flex: 1, fontSize: 20 }]}
           >
             {group?.name ?? 'Omat pinot'}
           </Text>
+          {!group && (
+            <Tool
+              label={homeList ? 'Näytä kannet' : 'Lista'}
+              icon={homeList ? 'grid' : 'list'}
+              onPress={() => homeMode(!homeList)}
+            />
+          )}
           {!group ? (
             <Button
               label="Luo pino"
               icon="plus"
-              primary
               disabled={busy}
               onPress={() => {
                 reset();
@@ -202,7 +203,7 @@ export default function SavedScreen() {
             select(undefined);
         }}
       >
-        {/* Keep the measured shelf and both scroll offsets alive behind the deck. */}
+        {/* Keep the shelf mounted to retain the scroll position. */}
         <View
           style={[
             { flex: 1, gap: 12 },
@@ -216,23 +217,17 @@ export default function SavedScreen() {
           accessibilityElementsHidden={!!group}
           importantForAccessibility={group ? 'no-hide-descendants' : 'auto'}
         >
-          {header(undefined, homeList, homeMode)}
-          <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 24 }}>
-            <Text style={ui.small}>
-              {homeList
-                ? 'Valitse pino avataksesi sen.'
-                : 'Selaa pinoja sivulle ja avaa napauttamalla.'}
-            </Text>
+          {header()}
+          <ScrollView
+            ref={shelf}
+            contentContainerStyle={{ gap: 14, paddingBottom: 24 }}
+          >
             <Shelf
               key={groups.length}
               groups={groups}
               list={homeList}
-              initial={Math.min(groups.length - 1, shelfIndex)}
-              remember={(i) => {
-                setShelfIndex(i);
-              }}
+
               enter={(g) => {
-                setShelfIndex(groups.indexOf(g));
                 select(g.id);
               }}
             />
@@ -276,18 +271,44 @@ export default function SavedScreen() {
               { padding: 16, paddingBottom: 8, gap: 12 },
             ]}
           >
-            {header(group, cardList, cardMode)}
-            <Text style={ui.small}>
-              {group.cards.length}{' '}
-              {group.cards.length === 1 ? 'kortti' : 'korttia'} · Palaa pinoihin
-              pyyhkäisemällä oikealle
-            </Text>
+            {header(group)}
+            <View style={s.row}>
+              <Text style={[ui.small, { flex: 1 }]}>
+                {group.cards.length}{' '}
+                {group.cards.length === 1 ? 'kortti' : 'korttia'}
+              </Text>
+              <Tool
+                label="Kortit"
+                icon="layers"
+                active={!cardList}
+                onPress={() => switchCards(false)}
+              />
+              <Tool
+                label="Lista"
+                icon="list"
+                active={cardList}
+                onPress={() => switchCards(true)}
+              />
+            </View>
+
             <Deck
               key={String(group.id) + cardList}
               group={group}
               list={cardList}
               open={open}
             />
+            {group.id && (
+              <Button
+                icon="plus"
+                label="Luo muistiinpano"
+                onPress={() =>
+                  router.navigate({
+                    pathname: '/',
+                    params: { target: group.id, compose: String(Date.now()) },
+                  })
+                }
+              />
+            )}
           </View>
         ) : null}
       </View>
@@ -391,7 +412,6 @@ export default function SavedScreen() {
                           () => {
                             close();
                             select(undefined);
-                            setShelfIndex(0);
                           },
                         );
                     }}
@@ -416,7 +436,9 @@ export default function SavedScreen() {
                     onPress={() => {
                       if (stackForm === 'new') {
                         void perform({ type: 'createStack', name }, () => {
-                          setShelfIndex(state.stacks.length);
+                          requestAnimationFrame(() =>
+                            shelf.current?.scrollToEnd(),
+                          );
                           close();
                         });
                       } else if (group?.id)

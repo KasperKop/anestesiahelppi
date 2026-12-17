@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { newId } from '../chat/types';
 import { Button, ui } from '../ui/primitives';
@@ -24,11 +25,17 @@ export function NoteComposer({ compact = false }: { compact?: boolean }) {
   ];
   const target = choices.find((s) => s.id === selected) ?? choices[0];
   const unavailable = !memory.ready || memory.busy || saving;
-  useEffect(() => {
-    if (!receipt) return;
-    const timer = setTimeout(() => setReceipt(''), 3500);
-    return () => clearTimeout(timer);
-  }, [receipt]);
+  const saved = memory.state.cards.find((c) => c.answer.id === receipt);
+  const params = useLocalSearchParams();
+  const destination =
+    typeof params?.target === 'string' ? params.target : undefined;
+  const [visit, setVisit] = useState<unknown>();
+  if (params?.compose && visit !== params.compose) {
+    setVisit(params.compose);
+    setSelected(destination);
+    setReceipt('');
+  }
+
   async function save() {
     if (locked.current || unavailable || !text.trim()) return;
     locked.current = true;
@@ -36,16 +43,17 @@ export function NoteComposer({ compact = false }: { compact?: boolean }) {
     setError('');
     setReceipt('');
     try {
+      const id = newId();
       await memory.act({
         type: 'saveNote',
-        id: newId(),
+        id,
         text,
         stackId: target.id,
       });
       setText('');
       setSelected(undefined);
       setOpen(false);
-      setReceipt('Tallennettu pinoon: ' + target.name + '.');
+      setReceipt(id);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Tallennus epäonnistui.');
     } finally {
@@ -138,11 +146,34 @@ export function NoteComposer({ compact = false }: { compact?: boolean }) {
         disabled={unavailable || !text.trim()}
         onPress={() => void save()}
       />
-      {!!receipt && (
-        <Text accessibilityLiveRegion="polite" style={ui.small}>
-          {receipt}
-        </Text>
-      )}
+      <View style={{ minHeight: 50 }}>
+        {saved && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Tallennettu · Avaa kortti"
+            onPress={() =>
+              router.navigate({
+                pathname: '/saved',
+                params: {
+                  cardId: saved.id,
+                  stackId: saved.stackId ?? '',
+                  visit: newId(),
+                },
+              })
+            }
+            style={{ alignItems: 'center', gap: 4, padding: 5 }}
+          >
+            <Text accessibilityLiveRegion="polite" style={ui.small}>
+              Tallennettu pinoon:{' '}
+              {stacks.find((s) => s.id === saved.stackId)?.name ??
+                'Järjestämättömät'}
+              .
+            </Text>
+            <Text style={ui.buttonText}>Avaa kortti →</Text>
+          </Pressable>
+        )}
+      </View>
+
       {!!(error || memory.error) && (
         <Text accessibilityRole="alert" style={ui.body}>
           {error || memory.error}

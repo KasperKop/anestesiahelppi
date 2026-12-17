@@ -71,6 +71,7 @@ describe('Hätätilannekortit', () => {
   });
   it('navigates every card, stops at boundaries and supports direct selection', async () => {
     const screen = await render(<EmergenciesScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: /^1\. / }));
     expect(
       screen.getByRole('button', { name: 'Edellinen kortti' }),
     ).toBeDisabled();
@@ -100,6 +101,7 @@ describe('Hätätilannekortit', () => {
   });
   it('tracks consecutive swipes in both directions and keeps navigation in sync', async () => {
     const screen = await render(<EmergenciesScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: /^1\. / }));
     for (const page of [1, 2, 3, 2, 1, 0, 11]) {
       await fireEvent.scroll(screen.getByTestId('emergency-pager'), {
         nativeEvent: {
@@ -124,6 +126,7 @@ describe('Hätätilannekortit', () => {
   it('keeps details separate and opens sources only on request', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const screen = await render(<EmergenciesScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: /^1\. / }));
     expect(screen.queryByText('Lähde ja rajaukset')).toBeNull();
     await fireEvent.press(
       screen.getByRole('button', { name: /Lisätiedot ja lähteet:/ }),
@@ -156,6 +159,7 @@ describe('Hätätilannekortit', () => {
       .spyOn(Linking, 'openURL')
       .mockRejectedValue(new Error('offline'));
     const screen = await render(<EmergenciesScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: /^1\. / }));
     await fireEvent.press(
       screen.getByRole('button', { name: /Lisätiedot ja lähteet:/ }),
     );
@@ -172,4 +176,13 @@ describe('Hätätilannekortit', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     open.mockRestore();
   });
+});
+
+test('hakemistosta pääsee suoraan valitulle kortille', async () => {
+  const screen = await render(<EmergenciesScreen />);
+  expect(screen.getByText('Kaikki kortit')).toBeOnTheScreen();
+  await fireEvent.press(
+    screen.getByRole('button', { name: '3. ' + emergencyCards[2].title }),
+  );
+  expect(screen.getByText('3 / 12')).toBeOnTheScreen();
 });

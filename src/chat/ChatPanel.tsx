@@ -7,6 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { NoteComposer } from '../memory/NoteComposer';
 import { useMemory } from '../memory/context';
 import { Button, ui } from '../ui/primitives';
@@ -16,8 +17,22 @@ import { AnswerCard } from './AnswerCard';
 import { askLive } from './client';
 import { Icon } from '../ui/Icon';
 import { Answer } from './types';
-export function ChatPanel() {
+export function ChatPanel({
+  onNavigate,
+}: {
+  onNavigate?: (active: boolean) => void;
+}) {
   const height = useChatHeight();
+  const [tab, setTab] = useState<'chat' | 'note' | null>(null);
+  const compose = useLocalSearchParams()?.compose;
+  const lastCompose = useRef<unknown>(undefined);
+  useEffect(() => {
+    if (compose && lastCompose.current !== compose) {
+      lastCompose.current = compose;
+      setTab('note');
+      onNavigate?.(true);
+    }
+  }, [compose, onNavigate]);
   const panel = useRef<View>(null);
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -34,7 +49,7 @@ export function ChatPanel() {
     question: string;
     error: string;
   } | null>(null);
-  const [tab, setTab] = useState<'chat' | 'note'>('chat');
+
   const [question, setQuestion] = useState('');
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [loading, setLoading] = useState(false);
@@ -67,60 +82,79 @@ export function ChatPanel() {
   }
   return (
     <View ref={panel} testID="chat-panel" style={{ gap: 12 }}>
-      <View
-        accessibilityRole="tablist"
-        style={{ flexDirection: 'row', gap: 0, flexShrink: 0 }}
-      >
-        {(
-          [
-            { id: 'chat', label: 'Tutkimushaku', icon: 'search' },
-            { id: 'note', label: 'Luo muistiinpano', icon: 'pencil' },
-          ] as const
-        ).map((item) => (
+      {tab ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Pressable
-            key={item.id}
-            accessibilityRole="tab"
-            accessibilityLabel={item.label}
-            accessibilityState={{ selected: tab === item.id }}
-            onPress={() => setTab(item.id)}
-            style={[
-              {
-                flex: 1,
-                minWidth: 0,
-                minHeight: 48,
-                justifyContent: 'center',
-                paddingVertical: 8,
-                borderBottomWidth: 2,
-                borderBottomColor: tab === item.id ? '#12668A' : '#C8CDD2',
-                paddingHorizontal: 4,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 4,
-              },
-            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Takaisin etusivulle"
+            onPress={() => {
+              setTab(null);
+              onNavigate?.(false);
+            }}
+            style={{
+              width: 44,
+              height: 44,
+              backgroundColor: 'white',
+              borderRadius: 14,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
-            <Icon
-              name={item.icon}
-              size={20}
-              color={tab === item.id ? '#12668A' : '#45535B'}
-            />
-            <Text
-              style={[
-                ui.buttonText,
-                { textAlign: 'center', flexShrink: 1 },
-                {
-                  color: tab === item.id ? '#12668A' : '#45535B',
-                  fontWeight: tab === item.id ? '700' : '600',
-                },
-              ]}
-            >
-              {item.label}
-            </Text>
+            <Icon name="left" />
           </Pressable>
-        ))}
-      </View>
+          <Text accessibilityRole="header" style={ui.heading}>
+            {tab === 'chat' ? 'Tutkimushaku' : 'Luo muistiinpano'}
+          </Text>
+        </View>
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            borderBottomWidth: 1,
+            borderColor: '#b5c3c9',
+            marginBottom: 8,
+          }}
+        >
+          {(
+            [
+              { id: 'chat', label: 'Tutkimushaku', icon: 'search' },
+              { id: 'note', label: 'Luo muistiinpano', icon: 'pencil' },
+            ] as const
+          ).map((item) => (
+            <Pressable
+              key={item.id}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              onPress={() => {
+                setTab(item.id);
+                onNavigate?.(true);
+              }}
+              style={{
+                flex: 1,
+                minHeight: 55,
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'row',
+                gap: 6,
+              }}
+            >
+              <Icon name={item.icon} size={20} />
+              <Text
+                style={[
+                  ui.buttonText,
+                  { fontSize: 14, flexShrink: 1, textAlign: 'center' },
+                ]}
+              >
+                {item.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       <View
         style={{
+          display: tab ? 'flex' : 'none',
+
           backgroundColor: '#FFFFFF',
           borderWidth: 1,
           borderColor: '#C7CDD2',

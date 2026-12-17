@@ -15,14 +15,20 @@ jest.mock('../src/memory/storage', () => ({
   writeMemory: jest.fn(async () => undefined),
 }));
 
-test('empty home chat has one mode row and no reserved message space', async () => {
+test('home links open a dedicated research view', async () => {
   const screen = await render(
     <MemoryProvider>
       <ChatPanel />
     </MemoryProvider>,
   );
-  expect(screen.getAllByRole('tab')).toHaveLength(2);
-  expect(screen.getByRole('tab', { name: 'Tutkimushaku' })).toBeOnTheScreen();
+  expect(
+    screen.getByRole('button', { name: 'Luo muistiinpano' }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Kysymys chatille')).toBeNull();
+  expect(
+    screen.getByRole('button', { name: 'Tutkimushaku' }),
+  ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Tutkimushaku' }));
   expect(screen.queryByText('Esittelytila')).toBeNull();
   expect(screen.queryByTestId('chat-log')).toBeNull();
   expect(screen.getByTestId('chat-composer')).toBeOnTheScreen();
@@ -74,6 +80,7 @@ test('pending question appears immediately, retry keeps the next draft and avoid
       <ChatPanel />
     </MemoryProvider>,
   );
+  await fireEvent.press(screen.getByRole('button', { name: 'Tutkimushaku' }));
   await fireEvent.changeText(
     screen.getByLabelText('Kysymys chatille'),
     'Ensimmäinen kysymys',
