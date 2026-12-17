@@ -1,3 +1,4 @@
+import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import UnitSelect from '@/src/dilution/UnitSelect';
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -9,6 +10,8 @@ import { newId } from '@/src/chat/types';
 import { initial, evaluate, lines } from '@/src/dilution/model';
 import { formatConcentration, type Form } from '@/src/dilution/math';
 export default function Calculator() {
+  const onDockScroll = useDockScroll();
+  const dockPadding = useDockPadding();
   const m = useMemory(),
     params = useLocalSearchParams(),
     [loaded, setLoaded] = useState('');
@@ -186,11 +189,14 @@ export default function Calculator() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
       <ScrollView
+        onScroll={onDockScroll}
+        scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={[
           ui.page,
-          { padding: 16, gap: 12, paddingBottom: 112 },
+          { padding: 16, gap: 12 },
+          dockPadding,
         ]}
       >
         <Text style={ui.label}>ANESTESIAHELPPI</Text>

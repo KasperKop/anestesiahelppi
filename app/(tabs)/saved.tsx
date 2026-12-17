@@ -1,3 +1,4 @@
+import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { readBrowseMode, writeBrowseMode } from '@/src/memory/browse';
@@ -23,6 +24,8 @@ import { Icon } from '@/src/ui/Icon';
 import { Deck, Shelf, Tool, display, s, Group } from '@/src/memory/Deck';
 
 export default function SavedScreen() {
+  const onDockScroll = useDockScroll();
+  const dockPadding = useDockPadding();
   const { state, ready, busy, error, act, retry } = useMemory();
   const shelf = useRef<ScrollView>(null);
   const [selected, select] = useState<string | null | undefined>();
@@ -219,8 +222,10 @@ export default function SavedScreen() {
         >
           {header()}
           <ScrollView
+            onScroll={onDockScroll}
+            scrollEventThrottle={16}
             ref={shelf}
-            contentContainerStyle={{ gap: 14, paddingBottom: 24 }}
+            contentContainerStyle={[{ gap: 14 }, dockPadding]}
           >
             <Shelf
               key={groups.length}
@@ -268,7 +273,8 @@ export default function SavedScreen() {
           <View
             style={[
               StyleSheet.absoluteFill,
-              { padding: 16, paddingBottom: 8, gap: 12 },
+              { padding: 16, gap: 12 },
+              dockPadding,
             ]}
           >
             {header(group)}

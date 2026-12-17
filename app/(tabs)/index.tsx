@@ -1,3 +1,4 @@
+import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { useState, useRef } from 'react';
 import { useSettings } from '@/src/settings/context';
 import { router } from 'expo-router';
@@ -17,6 +18,8 @@ import { ui } from '@/src/ui/primitives';
 import { Icon } from '@/src/ui/Icon';
 import { useKeyboardVisible } from '@/src/ui/useKeyboardVisible';
 export default function HomeScreen() {
+  const onDockScroll = useDockScroll();
+  const dockPadding = useDockPadding();
   const keyboard = useKeyboardVisible();
   const [writing, setWriting] = useState(false);
   const scroll = useRef<ScrollView>(null);
@@ -28,11 +31,14 @@ export default function HomeScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
+          onScroll={onDockScroll}
+          scrollEventThrottle={16}
           ref={scroll}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             ui.page,
-            { padding: 16, gap: 16, paddingBottom: 24 },
+            { padding: 16, gap: 16 },
+            dockPadding,
           ]}
         >
           {!writing && (

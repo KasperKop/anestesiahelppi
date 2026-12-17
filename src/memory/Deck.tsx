@@ -1,3 +1,4 @@
+import { useDockScroll } from '@/src/ui/useDockScroll';
 import { Fragment, useRef, useState } from 'react';
 import {
   Animated,
@@ -221,6 +222,7 @@ export function Deck({
   list: boolean;
   open: (c: SavedCard) => void;
 }) {
+  const onDockScroll = useDockScroll();
   const [icon, color, bg] = theme(group);
   const [y] = useState(() => new Animated.Value(0));
   const ref = useRef<ScrollView>(null);
@@ -237,6 +239,7 @@ export function Deck({
   );
   const webDeck = Platform.OS === 'web' && !list;
   function track(e: { nativeEvent: { contentOffset: { y: number } } }) {
+    onDockScroll(e);
     setCurrent(
       Math.max(
         0,
@@ -286,7 +289,7 @@ export function Deck({
         }
         onScroll={
           list
-            ? undefined
+            ? onDockScroll
             : webDeck
               ? track
               : Animated.event([{ nativeEvent: { contentOffset: { y } } }], {

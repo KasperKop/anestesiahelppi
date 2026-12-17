@@ -1,3 +1,4 @@
+import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { PersonalEditor } from './PersonalEditor';
 import { PersonalDrug } from './personal';
 import { useState } from 'react';
@@ -241,6 +242,8 @@ function Editor({ drug, close }: { drug: Drug; close: () => void }) {
   );
 }
 export default function SettingsScreen() {
+  const onDockScroll = useDockScroll();
+  const dockPadding = useDockPadding();
   const { settings, ready, busy, reset } = useSettings();
   const [editing, setEditing] = useState<Drug>();
   const [expanded, setExpanded] = useState(false);
@@ -255,11 +258,14 @@ export default function SettingsScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
+          onScroll={onDockScroll}
+          scrollEventThrottle={16}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
           contentContainerStyle={[
             ui.page,
             { padding: spacing.md, gap: spacing.md },
+            dockPadding,
           ]}
         >
           <SettingsNotice />

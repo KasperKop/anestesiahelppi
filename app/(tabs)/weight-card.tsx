@@ -1,3 +1,4 @@
+import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { useCallback, useRef, useState } from 'react';
 import { Icon } from '@/src/ui/Icon';
 import { Button, ui } from '@/src/ui/primitives';
@@ -123,6 +124,8 @@ function MedicationRow({
 }
 
 export default function WeightCardScreen() {
+  const onDockScroll = useDockScroll();
+  const dockPadding = useDockPadding();
   const { width, fontScale } = useWindowDimensions();
   const page = useRef<ScrollView>(null);
   const offsets = useRef([0, 0]);
@@ -183,8 +186,10 @@ export default function WeightCardScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <ScrollView
+        onScroll={onDockScroll}
+        scrollEventThrottle={16}
         ref={page}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, dockPadding]}
         showsVerticalScrollIndicator={false}
       >
         <SettingsNotice />
@@ -447,7 +452,7 @@ export default function WeightCardScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { backgroundColor: colors.canvas, flex: 1 },
-  container: { gap: 12, padding: 16, paddingBottom: 22 },
+  container: { gap: 12, padding: 16 },
   heroRow: {
     alignItems: 'center',
     flexDirection: 'row',
