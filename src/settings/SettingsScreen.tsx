@@ -19,6 +19,8 @@ import { colors, radii, spacing } from '../theme/tokens';
 import { useSettings } from './context';
 import {
   calculateDose,
+  validStrength,
+  presetVolume,
   defaultValue,
   doseLabel,
   Drug,
@@ -68,9 +70,18 @@ function Editor({ drug, close }: { drug: Drug; close: () => void }) {
   const [touched, setTouched] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const dose = parseDose(drug, low, high);
+  const [strength, setStrength] = useState(settings.strengths?.[drug.id] ?? '');
+  const badStrength = !!strength && !validStrength(strength);
+  const table = drug.defaultDose === 'table' && !initial && !low && !high;
+  const amount = dose
+    ? calculateDose(drug, weight, dose)
+    : table
+      ? defaultValue(drug, weight)
+      : '–';
+  const volume = presetVolume(amount, drug, strength);
   const warning = dose ? significantDeviation(drug, dose) : false;
   const error =
-    touched && !dose
+    touched && !dose && !table
       ? 'Anna nollaa suurempi luku, enintään 2 desimaalia. Vaihteluvälin yläraja ei saa alittaa alarajaa.'
       : '';
   const field = (
@@ -149,9 +160,37 @@ function Editor({ drug, close }: { drug: Drug; close: () => void }) {
           {error}
         </Text>
       )}
+      <Text style={ui.body}>Vahvuus (valinnainen)</Text>
+      <View style={styles.fieldRow}>
+        <TextInput
+          accessibilityLabel="Vahvuus"
+          inputMode="decimal"
+          keyboardType="decimal-pad"
+          style={[ui.input, { flex: 1, minWidth: 0 }]}
+          value={strength}
+          editable={!busy}
+          onChangeText={(v) => {
+            setStrength(v);
+            setConfirmed(false);
+          }}
+          aria-invalid={badStrength}
+        />
+        <Text style={ui.body}>{drug.unit}/ml</Text>
+      </View>
+      {badStrength ? (
+        <Text accessibilityRole="alert" style={styles.warning}>
+          Anna positiivinen luku, enintään 9 numeroa ennen ja jälkeen pilkun.
+        </Text>
+      ) : (
+        <Text style={styles.note}>
+          Tarkista vahvuus valmisteesta. Tyhjennä kenttä ja tallenna, jos haluat
+          poistaa vahvuuden ja tilavuuden.
+        </Text>
+      )}
       <View style={styles.preview}>
         <Text accessibilityLiveRegion="polite" style={ui.body}>
-          Painolla {weight} kg: {dose ? calculateDose(drug, weight, dose) : '–'}
+          Painolla {weight} kg: {amount}
+          {volume ? ' · ' + volume : ''}
         </Text>
       </View>
       {warning && (
@@ -177,9 +216,14 @@ function Editor({ drug, close }: { drug: Drug; close: () => void }) {
       <Button
         primary
         label="Tallenna"
-        disabled={!dose || busy || (warning && !confirmed)}
+        disabled={
+          badStrength ||
+          (!dose && !(table && (strength || settings.strengths?.[drug.id]))) ||
+          busy ||
+          (warning && !confirmed)
+        }
         onPress={async () => {
-          if (dose && (await save(drug.id, dose))) close();
+          if (await save(drug.id, dose, strength)) close();
         }}
       />
       <Button
@@ -317,6 +361,11 @@ export default function SettingsScreen() {
                                   ? 'Painokohtainen taulukko'
                                   : doseLabel(drug.defaultDose, drug.unit)}
                             </Text>
+                            {settings.strengths?.[drug.id] && (
+                              <Text style={styles.note}>
+                                {settings.strengths[drug.id]} {drug.unit}/ml
+                              </Text>
+                            )}
                             {!!override && (
                               <>
                                 <ModifiedBadge />
@@ -361,8 +410,8 @@ export default function SettingsScreen() {
             </Text>
             <Text style={ui.body}>
               {count} lääkkeen muutos poistetaan. Alkuperäiset annokset
-              palautuvat. Omat lääkkeet, muistiinpanot ja tallennetut kortit
-              säilyvät.
+              palautuvat. Vahvuudet, omat lääkkeet, muistiinpanot ja tallennetut
+              kortit säilyvät.
             </Text>
             <Button
               primary

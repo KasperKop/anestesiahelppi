@@ -131,3 +131,24 @@ it('changes an existing personal medicine in place and deletes only after confir
   await fireEvent.press(screen.getByLabelText('Vahvista poisto'));
   expect(write.mock.calls[2][0].personal).toEqual([]);
 });
+it('saves and clears a strength without replacing the original table', async () => {
+  await render(<App />);
+  await fireEvent.press(
+    await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
+  );
+  for (const value of ['2,5', '']) {
+    await fireEvent.press(await screen.findByLabelText('Muokkaa: Propofoli'));
+    const input = screen.getByLabelText('Vahvuus');
+    await fireEvent.changeText(input, '0');
+    expect(screen.getByLabelText('Tallenna')).toBeDisabled();
+    await fireEvent.changeText(input, value);
+    await fireEvent.press(screen.getByLabelText('Tallenna'));
+    await screen.findByLabelText('Muokkaa: Propofoli');
+    expect(
+      write.mock.calls[write.mock.calls.length - 1]?.[0].overrides,
+    ).toEqual({});
+    expect(
+      write.mock.calls[write.mock.calls.length - 1]?.[0].strengths?.propofol,
+    ).toBe(value || undefined);
+  }
+});

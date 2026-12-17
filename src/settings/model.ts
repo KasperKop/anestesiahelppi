@@ -59,6 +59,7 @@ export const drugs: Drug[] = [
 export type Override = Dose & { modifiedAt: string };
 export type Settings = {
   version: 1;
+  strengths?: Record<string, string>;
   personal?: PersonalDrug[];
   overrides: Record<string, Override>;
 };
@@ -170,6 +171,8 @@ export function decodeSettings(raw: string | null): Settings {
     throw new Error('Virheelliset asetukset');
   const result = emptySettings();
   for (const drug of drugs) {
+    const strength = parsed.strengths?.[drug.id];
+    if (validStrength(strength)) (result.strengths ??= {})[drug.id] = strength;
     if (!Object.hasOwn(parsed.overrides, drug.id)) continue;
     const value = parsed.overrides[drug.id];
     if (
@@ -197,4 +200,31 @@ export function decodeSettings(raw: string | null): Settings {
     result.personal = parsed.personal;
   }
   return result;
+}
+
+// A preset's concentration always uses its own mass unit per millilitre.
+export function validStrength(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    /^\d{1,9}(?:[.,]\d{1,9})?$/.test(value) &&
+    Number(value.replace(',', '.')) > 0
+  );
+}
+const volumeFormat = new Intl.NumberFormat('fi-FI', {
+  maximumSignificantDigits: 6,
+  useGrouping: false,
+});
+export function presetVolume(value: string, drug: Drug, strength?: string) {
+  if (!validStrength(strength) || !value.endsWith(' ' + drug.unit)) return;
+  const amounts = value
+    .slice(0, -drug.unit.length - 1)
+    .split(/[-–]/)
+    .map((x) => Number(x.replace(',', '.')));
+  if (amounts.length > 2 || amounts.some((x) => !Number.isFinite(x) || x <= 0))
+    return;
+  return (
+    amounts
+      .map((x) => volumeFormat.format(x / Number(strength.replace(',', '.'))))
+      .join('–') + ' ml'
+  );
 }

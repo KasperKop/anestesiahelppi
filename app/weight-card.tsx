@@ -3,7 +3,7 @@ import { Icon } from '@/src/ui/Icon';
 import { Button, ui } from '@/src/ui/primitives';
 import { useSettings } from '@/src/settings/context';
 import { personalValues } from '@/src/settings/personal';
-import { drugs, resolveDrug } from '@/src/settings/model';
+import { drugs, resolveDrug, presetVolume } from '@/src/settings/model';
 import { SettingsNotice } from '@/src/settings/SettingsScreen';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -49,11 +49,19 @@ function DataRow({ compact, inverted, label, unit, value }: DataRowProps) {
   );
 }
 
+const quantity = (text: string) =>
+  text.replace(/[-–]/g, '–').replace(/ (mg|µg|ml)$/, '\u00a0$1');
 function MedicationRow({
   item,
   onShowDefault,
+  strength,
+  volume,
+  anaesthesia = false,
 }: {
   item: MedicationValue & { modified?: boolean; defaultValue?: string };
+  strength?: string;
+  volume?: string;
+  anaesthesia?: boolean;
   onShowDefault?: () => void;
 }) {
   const Row = item.modified ? Pressable : View;
@@ -62,20 +70,54 @@ function MedicationRow({
       {...(item.modified
         ? {
             accessibilityRole: 'button' as const,
-            accessibilityLabel: `${item.name}, ${item.value}. Muokattu annos. Näytä oletusannos.`,
+            accessibilityLabel: `${item.name}, ${item.value}. ${strength && volume ? strength + ', ' + volume + '. ' : ''}Muokattu annos. Näytä oletusannos.`,
             onPress: onShowDefault,
-            hitSlop: { top: 5, bottom: 5, left: 0, right: 0 },
           }
         : {})}
-      style={styles.medicationRow}
+      style={[styles.medicationRow, anaesthesia && { minHeight: 60, gap: 8 }]}
     >
       {item.modified && (
         <View pointerEvents="none" style={{ position: 'absolute', left: -9 }}>
           <Icon name="pencil" size={10} color="#704600" />
         </View>
       )}
-      <Text style={[styles.medicationLabel]}>{item.name}</Text>
-      <Text style={[styles.medicationValue]}>{item.value}</Text>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Text
+          style={[
+            styles.medicationLabel,
+            anaesthesia && { fontSize: 15, fontWeight: '600' },
+          ]}
+        >
+          {item.name}
+        </Text>
+        {!!strength && (
+          <Text style={{ fontSize: 13, color: colors.textSecondary }}>
+            {strength}
+          </Text>
+        )}
+      </View>
+      <View style={{ alignItems: 'flex-end', maxWidth: '56%', gap: 2 }}>
+        <Text
+          style={[
+            styles.medicationValue,
+            anaesthesia && { fontSize: 17, fontWeight: '800' },
+          ]}
+        >
+          {anaesthesia ? quantity(item.value) : item.value}
+        </Text>
+        {!!volume && (
+          <Text
+            style={{
+              fontSize: 14,
+              fontWeight: '600',
+              color: '#106589',
+              textAlign: 'right',
+            }}
+          >
+            {quantity(volume)}
+          </Text>
+        )}
+      </View>
     </Row>
   );
 }
@@ -123,9 +165,15 @@ export default function WeightCardScreen() {
         <Text style={{ padding: 24 }}>Ladataan annosasetuksia…</Text>
       </SafeAreaView>
     );
-  const medicines = drugs.map((drug) =>
-    resolveDrug(drug, card.weight, settings.overrides),
-  );
+  const medicines = drugs.map((drug) => {
+    const row = resolveDrug(drug, card.weight, settings.overrides);
+    const strength = settings.strengths?.[drug.id];
+    return {
+      ...row,
+      strength: strength ? strength + ' ' + drug.unit + '/ml' : undefined,
+      volume: presetVolume(row.value, drug, strength),
+    };
+  });
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
@@ -307,6 +355,9 @@ export default function WeightCardScreen() {
           {medicines.map((item) => (
             <MedicationRow
               key={item.id}
+              anaesthesia
+              strength={item.strength}
+              volume={item.volume}
               item={item}
               onShowDefault={() => setDetail(item)}
             />
@@ -314,41 +365,18 @@ export default function WeightCardScreen() {
           {settings.personal?.map((d) => {
             const result = personalValues(d, card.weight);
             return (
-              <View
+              <MedicationRow
                 key={d.id}
-                style={[
-                  styles.medicationRow,
-                  { flexWrap: 'wrap', paddingVertical: 5, gap: 3 },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.medicationLabel,
-                    { flexGrow: 1, flexShrink: 1, flexBasis: 55 },
-                  ]}
-                >
-                  {d.name}
-                </Text>
-                <View
-                  style={{
-                    alignItems: 'flex-end',
-                    maxWidth: '100%',
-                    marginLeft: 'auto',
-                  }}
-                >
-                  <Text style={[styles.medicationValue, { fontSize: 14 }]}>
-                    {result.value}
-                  </Text>
-                  <Text
-                    style={{
-                      color: colors.textSecondary,
-                      fontSize: 13,
-                    }}
-                  >
-                    {result.volume}
-                  </Text>
-                </View>
-              </View>
+                anaesthesia
+                item={{ name: d.name, value: result.value }}
+                strength={
+                  String(d.strength).replace('.', ',') +
+                  ' ' +
+                  d.strengthUnit +
+                  '/ml'
+                }
+                volume={result.volume}
+              />
             );
           })}
         </View>
@@ -559,14 +587,13 @@ const styles = StyleSheet.create({
 
   medicationLabel: {
     color: colors.textSecondary,
-    flex: 1,
     fontSize: 14,
     fontWeight: '700',
   },
   medicationValue: {
     color: colors.textPrimary,
     fontSize: 15,
-    maxWidth: '55%',
+
     textAlign: 'right',
     fontWeight: '900',
     marginLeft: 4,

@@ -14,6 +14,7 @@ import {
   sameAsDefault,
   Settings,
   validDose,
+  validStrength,
 } from './model';
 import { readSettings, writeSettings } from './storage';
 const Context = createContext<{
@@ -23,7 +24,11 @@ const Context = createContext<{
   error: string;
   weight: number;
   setWeight: (weight: number) => void;
-  save: (id: string, dose: Dose) => Promise<boolean>;
+  save: (
+    id: string,
+    dose: Dose | undefined,
+    strength: string,
+  ) => Promise<boolean>;
   savePersonal: (d: PersonalDrug) => Promise<boolean>;
   removePersonal: (id: string) => Promise<boolean>;
   reset: (id?: string) => Promise<boolean>;
@@ -83,16 +88,24 @@ export function SettingsProvider({ children }: PropsWithChildren) {
     if (id) delete overrides[id];
     return commit({ ...current.current, overrides: id ? overrides : {} });
   }
-  async function save(id: string, dose: Dose) {
-    const drug = drugs.find((item) => item.id === id);
-    if (!drug || !validDose(drug, dose)) return false;
-    if (sameAsDefault(drug, dose)) return reset(id);
+  async function save(id: string, dose: Dose | undefined, strength: string) {
+    const drug = drugs.find((d) => d.id === id);
+    if (!drug || (strength && !validStrength(strength))) return false;
+    const overrides = { ...current.current.overrides };
+    if (dose) {
+      if (!validDose(drug, dose)) return false;
+      if (sameAsDefault(drug, dose)) delete overrides[id];
+      else overrides[id] = { ...dose, modifiedAt: new Date().toISOString() };
+    } else if (drug.defaultDose !== 'table' || overrides[id]) return false;
+    const strengths = { ...current.current.strengths };
+    if (strength) strengths[id] = strength.replace('.', ',');
+    else delete strengths[id];
     return commit({
       ...current.current,
-      overrides: {
-        ...current.current.overrides,
-        [id]: { ...dose, modifiedAt: new Date().toISOString() },
-      },
+      overrides,
+      ...(Object.keys(strengths).length || current.current.strengths
+        ? { strengths }
+        : {}),
     });
   }
   async function savePersonal(d: PersonalDrug) {

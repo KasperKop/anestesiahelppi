@@ -1,4 +1,5 @@
 import {
+  presetVolume,
   calculateDose,
   decodeSettings,
   defaultValue,
@@ -124,4 +125,21 @@ describe('dose settings', () => {
     };
     expect(decodeSettings(JSON.stringify(settings))).toEqual(settings);
   });
+});
+it('uses the displayed range and ignores absent or invalid strengths', () => {
+  const s = decodeSettings(
+    JSON.stringify({
+      ...emptySettings(),
+      strengths: { propofol: '2,5', fentanyl: '0', unknown: '2' },
+    }),
+  );
+  expect(s.strengths).toEqual({ propofol: '2,5' });
+  expect(presetVolume('5–10 mg', propofol, s.strengths?.propofol)).toBe(
+    '2–4 ml',
+  );
+  expect(presetVolume('5-10 mg', propofol, '2.5')).toBe('2–4 ml');
+  expect(presetVolume('5 mg', fentanyl, '2')).toBeUndefined();
+  expect(presetVolume('5 µg', fentanyl)).toBeUndefined();
+  expect(presetVolume('5 µg', fentanyl, '0')).toBeUndefined();
+  expect(presetVolume('1,5 µg', fentanyl, '3')).toBe('0,5 ml');
 });
