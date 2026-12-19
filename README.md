@@ -15,7 +15,13 @@ Ensimmäinen harrastus- ja portfolioprojektini: anestesiahoitotyön aiheista syn
 - **Tutkimushaku ja omat pinot:** kysy lähteistä, tarkista viitteet ja tallenna vastaus. Voit myös kirjoittaa oman muistiinpanon ja järjestää kortit pinoihin.
 - **Elvytys ja hätätilanteet:** selaa kolmen ikäryhmän elvytystiivistelmiä ja 12 hätätilannekorttia.
 
-Selainversio on julkaistu kokeiltavaksi. Sovellus on edelleen prototyyppi; erillisiä iOS- ja Android-julkaisuja ei ole tehty.
+## Mobiiliversion kehitys on alkanut
+
+Selainversion rinnalla olen aloittanut iOS- ja Android-sovelluksen kehittämisen. Käytän kaikilla kolmella alustalla samaa Expo- ja React Native -projektia. Ensimmäisissä iPhone-testeissä kokeilin Expo Golla erityisesti tekstin luettavuutta, näppäimistön toimintaa ja pyyhkäisyä näkymästä toiseen.
+
+Voit kokeilla samaa navigointia puhelimen selaimessa. Pyyhkäise etusivulta vasemmalle avataksesi laskurin tai oikealle päästäksesi omiin pinoihin. Laskurista pääset takaisin etusivulle pyyhkäisemällä oikealle. Alapalkin painikkeet toimivat edelleen.
+
+Androidin laitetestaus on vielä edessä. Sovellusta ei ole julkaistu App Storessa tai Google Playssa. Selaimen ja puhelinsovelluksen paikalliset tallennukset ovat erillisiä.
 
 ## Kokeile näin
 

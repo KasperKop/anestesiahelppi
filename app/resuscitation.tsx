@@ -147,7 +147,7 @@ export default function ResuscitationScreen() {
   const [selected, setSelected] = useState(1),
     [sources, setSources] = useState(false),
     [error, setError] = useState(false);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const roscY = useRef(0);
   const g = guides[selected];
   const child = selected === 1;

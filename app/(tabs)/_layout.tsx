@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Tabs } from 'expo-router';
+
 import {
   AccessibilityInfo,
   Animated,
@@ -123,13 +124,13 @@ export default function TabLayout() {
   return (
     <DockContext.Provider value={setCompact}>
       <Tabs
-        initialRouteName="index"
         screenListeners={{ focus: () => setCompact(false) }}
         screenOptions={{
           headerShown: false,
+          animation: 'shift',
           sceneStyle: { backgroundColor: colors.canvas },
         }}
-        tabBar={({ state, navigation }) =>
+        tabBar={({ state, emitter, navigateToTab }) =>
           keyboard ? null : (
             <FloatingDock
               compact={compact}
@@ -166,13 +167,13 @@ export default function TabLayout() {
                       ? { 'aria-current': 'page' as const }
                       : {})}
                     onPress={() => {
-                      const event = navigation.emit({
+                      const event = emitter.emit({
                         type: 'tabPress',
                         target: route.key,
                         canPreventDefault: true,
                       });
                       if (!selected && !event.defaultPrevented)
-                        navigation.navigate(route.name);
+                        navigateToTab(route.key);
                     }}
                     style={({ pressed }) => ({
                       flex: 1,

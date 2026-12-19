@@ -15,6 +15,6 @@
       "package": "fi.anestesiahelppi.app"
     },
     "web": {},
-    "plugins": ["expo-router"]
+    "plugins": ["expo-router", "expo-sqlite", "expo-status-bar"]
   }
 }

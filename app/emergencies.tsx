@@ -29,8 +29,8 @@ export default function EmergenciesScreen() {
   const [linkError, setLinkError] = useState(false);
   const { height, width } = useWindowDimensions();
   const [pageWidth, setPageWidth] = useState(Math.min(width, 620) - 28);
-  const pager = useRef<ScrollView>(null);
-  const pages = useRef<(ScrollView | null)[]>([]);
+  const pager = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const pages = useRef<(React.ComponentRef<typeof ScrollView> | null)[]>([]);
   const selectedIndex = useRef(0);
   const compact = height < 900;
   const card = emergencyCards[index];

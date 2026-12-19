@@ -1,3 +1,4 @@
+import { SwipeScreen } from '@/src/ui/SwipeScreen';
 import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { useCallback, useRef, useState } from 'react';
 import { Icon } from '@/src/ui/Icon';
@@ -127,7 +128,7 @@ export default function WeightCardScreen() {
   const onDockScroll = useDockScroll();
   const dockPadding = useDockPadding();
   const { width, fontScale } = useWindowDimensions();
-  const page = useRef<ScrollView>(null);
+  const page = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const offsets = useRef([0, 0]);
   const narrow = width < 370;
   const { settings, ready } = useSettings();
@@ -184,269 +185,276 @@ export default function WeightCardScreen() {
     };
   });
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-      <ScrollView
-        onScroll={onDockScroll}
-        scrollEventThrottle={16}
-        ref={page}
-        contentContainerStyle={[styles.container, dockPadding]}
-        showsVerticalScrollIndicator={false}
-      >
-        <SettingsNotice />
-        <View style={styles.heroRow}>
-          <Pressable
-            accessibilityLabel="Palaa painon valintaan"
-            accessibilityRole="button"
-            onPress={() => router.navigate('/')}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && styles.backButtonPressed,
-            ]}
-          >
-            <Text style={styles.backIcon}>‹</Text>
-          </Pressable>
-          <View style={styles.hero}>
-            <Text accessibilityRole="header" style={styles.weightValue}>
-              {card.weight}
-              <Text style={styles.weightUnit}> kg</Text>
-            </Text>
-            <Text
-              accessibilityLabel={`Painoa vastaava ikäarvio: ${weightAgeLabel(card.weight)}`}
-              style={{
-                fontSize: 14,
-                lineHeight: 16,
-                color: '#454B52',
-                textAlign: 'center',
-              }}
-            >
-              {weightAgeLabel(card.weight)}
-            </Text>
-          </View>
-          <View style={styles.heroSpacer} />
-        </View>
-
-        <View style={styles.quickFacts}>
-          <View style={styles.quickFact}>
-            <Text style={styles.quickLabel}>SYKE</Text>
-            <Text style={styles.quickValue}>{card.heartRate}</Text>
-            <Text style={styles.quickUnit}>/min</Text>
-          </View>
-          <View style={styles.quickDivider} />
-          <View style={styles.quickFact}>
-            <Text style={styles.quickLabel}>RR SYS</Text>
-            <Text style={styles.quickValue}>{card.systolicBloodPressure}</Text>
-            <Text style={styles.quickUnit}>mmHg</Text>
-          </View>
-          <View style={styles.quickDivider} />
-          <View style={styles.quickFact}>
-            <Text style={styles.quickLabel}>VERIVOLYYMI</Text>
-            <Text style={styles.quickValue}>{card.bloodVolume}</Text>
-            <Text style={styles.quickUnit}>ml</Text>
-          </View>
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          {['Anestesialääkkeet', 'Elvytyslääkkeet'].map((label, i) => (
+    <SwipeScreen path="/weight-card" disabled={!!detail}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
+        <ScrollView
+          onScroll={onDockScroll}
+          scrollEventThrottle={16}
+          ref={page}
+          contentContainerStyle={[styles.container, dockPadding]}
+          showsVerticalScrollIndicator={false}
+        >
+          <SettingsNotice />
+          <View style={styles.heroRow}>
             <Pressable
+              accessibilityLabel="Palaa painon valintaan"
               accessibilityRole="button"
-              key={label}
-              onPress={() =>
-                page.current?.scrollTo({
-                  y: offsets.current[i],
-                  animated: true,
-                })
-              }
-              style={{
-                flex: 1,
-                minHeight: 48,
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'row',
-                gap: 4,
-              }}
+              onPress={() => router.navigate('/')}
+              style={({ pressed }) => [
+                styles.backButton,
+                pressed && styles.backButtonPressed,
+              ]}
             >
-              <Icon
-                name={i ? 'activity' : 'pill'}
-                size={18}
-                color={i ? '#ae2b21' : '#106589'}
-              />
+              <Text style={styles.backIcon}>‹</Text>
+            </Pressable>
+            <View style={styles.hero}>
+              <Text accessibilityRole="header" style={styles.weightValue}>
+                {card.weight}
+                <Text style={styles.weightUnit}> kg</Text>
+              </Text>
               <Text
+                accessibilityLabel={`Painoa vastaava ikäarvio: ${weightAgeLabel(card.weight)}`}
                 style={{
-                  flexShrink: 1,
                   fontSize: 14,
-                  fontWeight: '700',
+                  lineHeight: 16,
+                  color: '#454B52',
                   textAlign: 'center',
-                  color: i ? '#ae2b21' : '#106589',
                 }}
               >
-                {label}
+                {weightAgeLabel(card.weight)}
               </Text>
-            </Pressable>
-          ))}
-        </View>
-        <View
-          style={[
-            styles.grid,
-            width / fontScale < 365 && { flexDirection: 'column' },
-          ]}
-        >
-          <View style={width / fontScale < 365 ? undefined : styles.column}>
-            <View style={[styles.sectionCard, styles.clinicalCard]}>
-              <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
-                <View
-                  style={[
-                    styles.sectionIcon,
-                    narrow && styles.smallSectionIcon,
-                  ]}
-                >
-                  <Text style={styles.sectionIconText}>A</Text>
-                </View>
-                <View style={styles.headingCopy}>
-                  <Text style={styles.sectionEyebrow}>VÄLINEET</Text>
-                  <Text style={styles.sectionTitle}>Ilmatie</Text>
-                </View>
-              </View>
-              <DataRow
-                compact
-                label="Laryngoskooppi"
-                value={card.laryngoscopeBlade}
-              />
-              <DataRow
-                compact
-                label="Intubaatioputki"
-                unit="mm"
-                value={card.endotrachealTube}
-              />
             </View>
+            <View style={styles.heroSpacer} />
           </View>
-          <View style={width / fontScale < 365 ? undefined : styles.column}>
-            <View style={[styles.sectionCard, styles.clinicalCard]}>
-              <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
-                <View
-                  style={[
-                    styles.sectionIcon,
-                    styles.ventilationIcon,
-                    narrow && styles.smallSectionIcon,
-                  ]}
-                >
-                  <Text style={styles.sectionIconText}>V</Text>
-                </View>
-                <View style={styles.headingCopy}>
-                  <Text style={styles.sectionEyebrow}>HENGITYS</Text>
-                  <Text style={styles.sectionTitle}>Ventilaatio</Text>
-                </View>
-              </View>
-              <DataRow
-                compact
-                label="Hengitystaajuus"
-                unit="/min"
-                value={card.respiratoryRate}
-              />
-              <DataRow
-                compact
-                label="Kertahengitystilavuus"
-                unit="ml"
-                value={card.tidalVolume}
-              />
-            </View>
-          </View>
-        </View>
-        <View
-          onLayout={(e) => {
-            offsets.current[0] = e.nativeEvent.layout.y;
-          }}
-          style={[styles.sectionCard, styles.placeholderCard]}
-        >
-          <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
-            <Icon name="pill" size={22} />
-            <View style={styles.headingCopy}>
-              <Text style={styles.sectionTitle}>Anestesialääkitys</Text>
-            </View>
-          </View>
-          {medicines.map((item) => (
-            <MedicationRow
-              key={item.id}
-              anaesthesia
-              strength={item.strength}
-              volume={item.volume}
-              item={item}
-              onShowDefault={() => setDetail(item)}
-            />
-          ))}
-          {settings.personal?.map((d) => {
-            const result = personalValues(d, card.weight);
-            return (
-              <MedicationRow
-                key={d.id}
-                anaesthesia
-                item={{ name: d.name, value: result.value }}
-                strength={
-                  String(d.strength).replace('.', ',') +
-                  ' ' +
-                  d.strengthUnit +
-                  '/ml'
-                }
-                volume={result.volume}
-              />
-            );
-          })}
-        </View>
-        <View
-          onLayout={(e) => {
-            offsets.current[1] = e.nativeEvent.layout.y;
-          }}
-          style={[styles.sectionCard, styles.placeholderCard]}
-        >
-          <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
-            <View
-              style={[styles.emergencyIcon, narrow && styles.smallSectionIcon]}
-            >
-              <Icon name="activity" size={20} color={colors.critical} />
-            </View>
-            <View style={styles.headingCopy}>
-              <Text style={styles.emergencyTitle}>Elvytyslääkitys</Text>
-            </View>
-          </View>
-          {card.emergencyValues.map((item) => (
-            <MedicationRow item={item} key={item.name} />
-          ))}
-        </View>
 
-        <Text style={styles.prototypeText}>
-          PORTFOLIOPROTOTYYPPI · EI KLIINISEEN KÄYTTÖÖN
-        </Text>
-      </ScrollView>
-      <Modal
-        visible={!!detail}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setDetail(undefined)}
-      >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.45)',
-            justifyContent: 'center',
-            padding: 16,
-          }}
-        >
+          <View style={styles.quickFacts}>
+            <View style={styles.quickFact}>
+              <Text style={styles.quickLabel}>SYKE</Text>
+              <Text style={styles.quickValue}>{card.heartRate}</Text>
+              <Text style={styles.quickUnit}>/min</Text>
+            </View>
+            <View style={styles.quickDivider} />
+            <View style={styles.quickFact}>
+              <Text style={styles.quickLabel}>RR SYS</Text>
+              <Text style={styles.quickValue}>
+                {card.systolicBloodPressure}
+              </Text>
+              <Text style={styles.quickUnit}>mmHg</Text>
+            </View>
+            <View style={styles.quickDivider} />
+            <View style={styles.quickFact}>
+              <Text style={styles.quickLabel}>VERIVOLYYMI</Text>
+              <Text style={styles.quickValue}>{card.bloodVolume}</Text>
+              <Text style={styles.quickUnit}>ml</Text>
+            </View>
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {['Anestesialääkkeet', 'Elvytyslääkkeet'].map((label, i) => (
+              <Pressable
+                accessibilityRole="button"
+                key={label}
+                onPress={() =>
+                  page.current?.scrollTo({
+                    y: offsets.current[i],
+                    animated: true,
+                  })
+                }
+                style={{
+                  flex: 1,
+                  minHeight: 48,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexDirection: 'row',
+                  gap: 4,
+                }}
+              >
+                <Icon
+                  name={i ? 'activity' : 'pill'}
+                  size={18}
+                  color={i ? '#ae2b21' : '#106589'}
+                />
+                <Text
+                  style={{
+                    flexShrink: 1,
+                    fontSize: 14,
+                    fontWeight: '700',
+                    textAlign: 'center',
+                    color: i ? '#ae2b21' : '#106589',
+                  }}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
           <View
-            accessibilityViewIsModal
             style={[
-              ui.panel,
-              { width: '100%', maxWidth: 440, alignSelf: 'center' },
+              styles.grid,
+              width / fontScale < 365 && { flexDirection: 'column' },
             ]}
           >
-            <Text accessibilityRole="header" style={ui.title}>
-              {detail?.name}
-            </Text>
-            <Text style={ui.body}>Muokattu annos: {detail?.value}</Text>
-            <Text style={ui.body}>Oletus: {detail?.defaultValue}</Text>
-            <Button label="Sulje" onPress={() => setDetail(undefined)} />
+            <View style={width / fontScale < 365 ? undefined : styles.column}>
+              <View style={[styles.sectionCard, styles.clinicalCard]}>
+                <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
+                  <View
+                    style={[
+                      styles.sectionIcon,
+                      narrow && styles.smallSectionIcon,
+                    ]}
+                  >
+                    <Text style={styles.sectionIconText}>A</Text>
+                  </View>
+                  <View style={styles.headingCopy}>
+                    <Text style={styles.sectionEyebrow}>VÄLINEET</Text>
+                    <Text style={styles.sectionTitle}>Ilmatie</Text>
+                  </View>
+                </View>
+                <DataRow
+                  compact
+                  label="Laryngoskooppi"
+                  value={card.laryngoscopeBlade}
+                />
+                <DataRow
+                  compact
+                  label="Intubaatioputki"
+                  unit="mm"
+                  value={card.endotrachealTube}
+                />
+              </View>
+            </View>
+            <View style={width / fontScale < 365 ? undefined : styles.column}>
+              <View style={[styles.sectionCard, styles.clinicalCard]}>
+                <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
+                  <View
+                    style={[
+                      styles.sectionIcon,
+                      styles.ventilationIcon,
+                      narrow && styles.smallSectionIcon,
+                    ]}
+                  >
+                    <Text style={styles.sectionIconText}>V</Text>
+                  </View>
+                  <View style={styles.headingCopy}>
+                    <Text style={styles.sectionEyebrow}>HENGITYS</Text>
+                    <Text style={styles.sectionTitle}>Ventilaatio</Text>
+                  </View>
+                </View>
+                <DataRow
+                  compact
+                  label="Hengitystaajuus"
+                  unit="/min"
+                  value={card.respiratoryRate}
+                />
+                <DataRow
+                  compact
+                  label="Kertahengitystilavuus"
+                  unit="ml"
+                  value={card.tidalVolume}
+                />
+              </View>
+            </View>
           </View>
-        </View>
-      </Modal>
-    </SafeAreaView>
+          <View
+            onLayout={(e) => {
+              offsets.current[0] = e.nativeEvent.layout.y;
+            }}
+            style={[styles.sectionCard, styles.placeholderCard]}
+          >
+            <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
+              <Icon name="pill" size={22} />
+              <View style={styles.headingCopy}>
+                <Text style={styles.sectionTitle}>Anestesialääkitys</Text>
+              </View>
+            </View>
+            {medicines.map((item) => (
+              <MedicationRow
+                key={item.id}
+                anaesthesia
+                strength={item.strength}
+                volume={item.volume}
+                item={item}
+                onShowDefault={() => setDetail(item)}
+              />
+            ))}
+            {settings.personal?.map((d) => {
+              const result = personalValues(d, card.weight);
+              return (
+                <MedicationRow
+                  key={d.id}
+                  anaesthesia
+                  item={{ name: d.name, value: result.value }}
+                  strength={
+                    String(d.strength).replace('.', ',') +
+                    ' ' +
+                    d.strengthUnit +
+                    '/ml'
+                  }
+                  volume={result.volume}
+                />
+              );
+            })}
+          </View>
+          <View
+            onLayout={(e) => {
+              offsets.current[1] = e.nativeEvent.layout.y;
+            }}
+            style={[styles.sectionCard, styles.placeholderCard]}
+          >
+            <View style={[styles.sectionHeadingRow, narrow && { gap: 4 }]}>
+              <View
+                style={[
+                  styles.emergencyIcon,
+                  narrow && styles.smallSectionIcon,
+                ]}
+              >
+                <Icon name="activity" size={20} color={colors.critical} />
+              </View>
+              <View style={styles.headingCopy}>
+                <Text style={styles.emergencyTitle}>Elvytyslääkitys</Text>
+              </View>
+            </View>
+            {card.emergencyValues.map((item) => (
+              <MedicationRow item={item} key={item.name} />
+            ))}
+          </View>
+
+          <Text style={styles.prototypeText}>
+            PORTFOLIOPROTOTYYPPI · EI KLIINISEEN KÄYTTÖÖN
+          </Text>
+        </ScrollView>
+        <Modal
+          visible={!!detail}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setDetail(undefined)}
+        >
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(0,0,0,0.45)',
+              justifyContent: 'center',
+              padding: 16,
+            }}
+          >
+            <View
+              accessibilityViewIsModal
+              style={[
+                ui.panel,
+                { width: '100%', maxWidth: 440, alignSelf: 'center' },
+              ]}
+            >
+              <Text accessibilityRole="header" style={ui.title}>
+                {detail?.name}
+              </Text>
+              <Text style={ui.body}>Muokattu annos: {detail?.value}</Text>
+              <Text style={ui.body}>Oletus: {detail?.defaultValue}</Text>
+              <Button label="Sulje" onPress={() => setDetail(undefined)} />
+            </View>
+          </View>
+        </Modal>
+      </SafeAreaView>
+    </SwipeScreen>
   );
 }
 

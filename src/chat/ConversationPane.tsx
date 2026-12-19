@@ -20,7 +20,7 @@ export function ConversationPane({
   empty?: boolean;
   maxLogHeight?: number;
 }) {
-  const log = useRef<ScrollView>(null);
+  const log = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const following = useRef(true);
   const [position, setPosition] = useState({
     atBottom: true,

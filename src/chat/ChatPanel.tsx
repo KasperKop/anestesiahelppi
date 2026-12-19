@@ -33,7 +33,7 @@ export function ChatPanel({
       onNavigate?.(true);
     }
   }, [compose, onNavigate]);
-  const panel = useRef<View>(null);
+  const panel = useRef<React.ComponentRef<typeof View>>(null);
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const element = panel.current as unknown as HTMLElement | null;

@@ -1,3 +1,4 @@
+import { SwipeScreen } from '@/src/ui/SwipeScreen';
 import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { PersonalEditor } from './PersonalEditor';
 import { PersonalDrug } from './personal';
@@ -252,192 +253,198 @@ export default function SettingsScreen() {
   const [notice, setNotice] = useState('');
   const count = Object.keys(settings.overrides).length;
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView
-          onScroll={onDockScroll}
-          scrollEventThrottle={16}
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          contentContainerStyle={[
-            ui.page,
-            { padding: spacing.md, gap: spacing.md },
-            dockPadding,
-          ]}
+    <SwipeScreen
+      path="/settings"
+      disabled={!!personal || !!editing || confirmReset}
+    >
+      <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          <SettingsNotice />
-          {!ready ? (
-            <Text style={ui.body}>Ladataan asetuksia…</Text>
-          ) : personal ? (
-            <PersonalEditor
-              initial={personal === 'new' ? undefined : personal}
-              close={() => setPersonal(undefined)}
-            />
-          ) : editing ? (
-            <Editor
-              key={editing.id}
-              drug={editing}
-              close={() => setEditing(undefined)}
-            />
-          ) : (
-            <>
-              <Text accessibilityRole="header" style={ui.heading}>
-                Asetukset
+          <ScrollView
+            onScroll={onDockScroll}
+            scrollEventThrottle={16}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+            contentContainerStyle={[
+              ui.page,
+              { padding: spacing.md, gap: spacing.md },
+              dockPadding,
+            ]}
+          >
+            <SettingsNotice />
+            {!ready ? (
+              <Text style={ui.body}>Ladataan asetuksia…</Text>
+            ) : personal ? (
+              <PersonalEditor
+                initial={personal === 'new' ? undefined : personal}
+                close={() => setPersonal(undefined)}
+              />
+            ) : editing ? (
+              <Editor
+                key={editing.id}
+                drug={editing}
+                close={() => setEditing(undefined)}
+              />
+            ) : (
+              <>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  Asetukset
+                </Text>
+                <Text style={ui.body}>
+                  Omat lääkkeet ja annosmuutokset näkyvät tämän laitteen
+                  kaikilla painokorteilla.
+                </Text>
+                {!!notice && (
+                  <Text accessibilityLiveRegion="polite" style={styles.note}>
+                    {notice}
+                  </Text>
+                )}
+                <View style={ui.panel}>
+                  <Text style={ui.title}>Omat lääkkeet</Text>
+                  {(settings.personal ?? []).map((d) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={d.id}
+                      onPress={() => setPersonal(d)}
+                      style={styles.listRow}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={ui.title}>{d.name}</Text>
+                        <Text style={styles.note}>
+                          {String(d.strength).replace('.', ',')}{' '}
+                          {d.strengthUnit}
+                          /ml · {String(d.dosePerKg).replace('.', ',')}{' '}
+                          {d.doseUnit}/kg
+                        </Text>
+                      </View>
+                      <Icon name="pencil" size={18} />
+                    </Pressable>
+                  ))}
+                  <Button
+                    primary
+                    label="Lisää oma lääke"
+                    onPress={() => setPersonal('new')}
+                  />
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Valmiiden lääkkeiden annokset"
+                  accessibilityState={{ expanded }}
+                  style={[styles.list, styles.listRow]}
+                  onPress={() => setExpanded(!expanded)}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={ui.title}>Valmiiden lääkkeiden annokset</Text>
+                    <Text style={styles.note}>
+                      {drugs.length} lääkettä · {count} muokattu
+                    </Text>
+                  </View>
+                  <Icon name="right" size={18} />
+                </Pressable>
+                {expanded && (
+                  <>
+                    <View style={styles.list}>
+                      {drugs.map((drug) => {
+                        const override = settings.overrides[drug.id];
+                        return (
+                          <Pressable
+                            key={drug.id}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Muokkaa: ${drug.name}`}
+                            onPress={() => {
+                              setNotice('');
+                              setEditing(drug);
+                            }}
+                            style={({ pressed }) => [
+                              styles.listRow,
+                              pressed && {
+                                backgroundColor: colors.supportingSurface,
+                              },
+                            ]}
+                          >
+                            <View style={{ flex: 1, gap: spacing.xs }}>
+                              <Text style={ui.title}>{drug.name}</Text>
+                              <Text style={ui.body}>
+                                {override
+                                  ? doseLabel(override, drug.unit)
+                                  : drug.defaultDose === 'table'
+                                    ? 'Painokohtainen taulukko'
+                                    : doseLabel(drug.defaultDose, drug.unit)}
+                              </Text>
+                              {settings.strengths?.[drug.id] && (
+                                <Text style={styles.note}>
+                                  {settings.strengths[drug.id]} {drug.unit}/ml
+                                </Text>
+                              )}
+                              {!!override && (
+                                <>
+                                  <ModifiedBadge />
+                                  <Text style={styles.note}>
+                                    Oletus:{' '}
+                                    {drug.defaultDose === 'table'
+                                      ? 'painokohtainen taulukko'
+                                      : doseLabel(drug.defaultDose, drug.unit)}
+                                  </Text>
+                                </>
+                              )}
+                            </View>
+                            <Icon name="right" size={20} />
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    <Button
+                      label="Palauta valmiiden lääkkeiden oletusannokset"
+                      disabled={!count || busy}
+                      onPress={() => setConfirmReset(true)}
+                    />
+                  </>
+                )}
+              </>
+            )}
+            <Disclaimer />
+          </ScrollView>
+        </KeyboardAvoidingView>
+        <Modal
+          visible={confirmReset}
+          transparent
+          animationType="fade"
+          onRequestClose={() => {
+            if (!busy) setConfirmReset(false);
+          }}
+        >
+          <View style={styles.overlay}>
+            <View accessibilityViewIsModal style={styles.dialog}>
+              <Text accessibilityRole="header" style={ui.title}>
+                Palautetaanko valmiiden lääkkeiden annokset?
               </Text>
               <Text style={ui.body}>
-                Omat lääkkeet ja annosmuutokset näkyvät tämän laitteen kaikilla
-                painokorteilla.
+                {count} lääkkeen muutos poistetaan. Alkuperäiset annokset
+                palautuvat. Vahvuudet, omat lääkkeet, muistiinpanot ja
+                tallennetut kortit säilyvät.
               </Text>
-              {!!notice && (
-                <Text accessibilityLiveRegion="polite" style={styles.note}>
-                  {notice}
-                </Text>
-              )}
-              <View style={ui.panel}>
-                <Text style={ui.title}>Omat lääkkeet</Text>
-                {(settings.personal ?? []).map((d) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={d.id}
-                    onPress={() => setPersonal(d)}
-                    style={styles.listRow}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={ui.title}>{d.name}</Text>
-                      <Text style={styles.note}>
-                        {String(d.strength).replace('.', ',')} {d.strengthUnit}
-                        /ml · {String(d.dosePerKg).replace('.', ',')}{' '}
-                        {d.doseUnit}/kg
-                      </Text>
-                    </View>
-                    <Icon name="pencil" size={18} />
-                  </Pressable>
-                ))}
-                <Button
-                  primary
-                  label="Lisää oma lääke"
-                  onPress={() => setPersonal('new')}
-                />
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Valmiiden lääkkeiden annokset"
-                accessibilityState={{ expanded }}
-                style={[styles.list, styles.listRow]}
-                onPress={() => setExpanded(!expanded)}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={ui.title}>Valmiiden lääkkeiden annokset</Text>
-                  <Text style={styles.note}>
-                    {drugs.length} lääkettä · {count} muokattu
-                  </Text>
-                </View>
-                <Icon name="right" size={18} />
-              </Pressable>
-              {expanded && (
-                <>
-                  <View style={styles.list}>
-                    {drugs.map((drug) => {
-                      const override = settings.overrides[drug.id];
-                      return (
-                        <Pressable
-                          key={drug.id}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Muokkaa: ${drug.name}`}
-                          onPress={() => {
-                            setNotice('');
-                            setEditing(drug);
-                          }}
-                          style={({ pressed }) => [
-                            styles.listRow,
-                            pressed && {
-                              backgroundColor: colors.supportingSurface,
-                            },
-                          ]}
-                        >
-                          <View style={{ flex: 1, gap: spacing.xs }}>
-                            <Text style={ui.title}>{drug.name}</Text>
-                            <Text style={ui.body}>
-                              {override
-                                ? doseLabel(override, drug.unit)
-                                : drug.defaultDose === 'table'
-                                  ? 'Painokohtainen taulukko'
-                                  : doseLabel(drug.defaultDose, drug.unit)}
-                            </Text>
-                            {settings.strengths?.[drug.id] && (
-                              <Text style={styles.note}>
-                                {settings.strengths[drug.id]} {drug.unit}/ml
-                              </Text>
-                            )}
-                            {!!override && (
-                              <>
-                                <ModifiedBadge />
-                                <Text style={styles.note}>
-                                  Oletus:{' '}
-                                  {drug.defaultDose === 'table'
-                                    ? 'painokohtainen taulukko'
-                                    : doseLabel(drug.defaultDose, drug.unit)}
-                                </Text>
-                              </>
-                            )}
-                          </View>
-                          <Icon name="right" size={20} />
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                  <Button
-                    label="Palauta valmiiden lääkkeiden oletusannokset"
-                    disabled={!count || busy}
-                    onPress={() => setConfirmReset(true)}
-                  />
-                </>
-              )}
-            </>
-          )}
-          <Disclaimer />
-        </ScrollView>
-      </KeyboardAvoidingView>
-      <Modal
-        visible={confirmReset}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          if (!busy) setConfirmReset(false);
-        }}
-      >
-        <View style={styles.overlay}>
-          <View accessibilityViewIsModal style={styles.dialog}>
-            <Text accessibilityRole="header" style={ui.title}>
-              Palautetaanko valmiiden lääkkeiden annokset?
-            </Text>
-            <Text style={ui.body}>
-              {count} lääkkeen muutos poistetaan. Alkuperäiset annokset
-              palautuvat. Vahvuudet, omat lääkkeet, muistiinpanot ja tallennetut
-              kortit säilyvät.
-            </Text>
-            <Button
-              primary
-              label="Palauta oletukset"
-              disabled={busy}
-              onPress={async () => {
-                const ok = await reset();
-                setConfirmReset(false);
-                if (ok) setNotice('Kaikki oletukset palautettu.');
-              }}
-            />
-            <Button
-              label="Peruuta"
-              disabled={busy}
-              onPress={() => setConfirmReset(false)}
-            />
+              <Button
+                primary
+                label="Palauta oletukset"
+                disabled={busy}
+                onPress={async () => {
+                  const ok = await reset();
+                  setConfirmReset(false);
+                  if (ok) setNotice('Kaikki oletukset palautettu.');
+                }}
+              />
+              <Button
+                label="Peruuta"
+                disabled={busy}
+                onPress={() => setConfirmReset(false)}
+              />
+            </View>
           </View>
-        </View>
-      </Modal>
-    </SafeAreaView>
+        </Modal>
+      </SafeAreaView>
+    </SwipeScreen>
   );
 }
 const styles = StyleSheet.create({

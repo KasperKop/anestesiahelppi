@@ -225,7 +225,7 @@ export function Deck({
   const onDockScroll = useDockScroll();
   const [icon, color, bg] = theme(group);
   const [y] = useState(() => new Animated.Value(0));
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [current, setCurrent] = useState(0),
     [height, setHeight] = useState(0);
   const cards = group.cards;

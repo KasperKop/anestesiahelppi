@@ -1,10 +1,12 @@
 # Kehityksen tilanne
 
-Päivitetty 23.11.2026. Projekti etenee harrastuksena ilman julkaisuaikataulua. Chat on nykyiseen portfoliodemoon riittävän valmis; seuraava painopiste on kokonaisuuden viimeistely.
+Päivitetty 19.12.2026. Olen aloittanut iOS- ja Android-versioiden kehityksen selaindemon rinnalla. Teen yhteiset käyttöliittymämuutokset samaan koodipohjaan ja testaan alustakohtaiset erot erikseen.
 
 ## Toteutettu
 
 - Expo-, React Native- ja TypeScript-sovelluspohja.
+- Ensimmäinen iPhone-kokeilu Expo Golla. Testasin tekstien ja kuvakkeiden kokoa, näppäimistöä sekä välilehtien vaihtamista pyyhkäisemällä.
+- Leijuva alapalkki ja yhteiset pyyhkäisysuunnat selaimessa ja mobiilisovelluksessa.
 - Painovalitsin ja painokortit 3–30 kg:n alueelle.
 - Painokortin ikäarvio ja lääkekohtaiset annosasetukset.
 - Laimennuslaskuri kuiva-aineille ja liuoksille, monivaiheinen laskenta ja tallennus omaan pinoon.
@@ -20,7 +22,8 @@ Päivitetty 23.11.2026. Projekti etenee harrastuksena ilman julkaisuaikataulua. 
 
 - [Pieni käytettävyyskokeilu (#4)](https://github.com/KasperKop/anestesiahelppi/issues/4) ja [saavutettavuuden tarkistus (#5)](https://github.com/KasperKop/anestesiahelppi/issues/5).
 - [Riippuvuuksien tietoturvahavaintojen selvitys (#10)](https://github.com/KasperKop/anestesiahelppi/issues/10).
-- iOS- ja Android-laitetestit, jos natiiviversion kehitystä jatketaan.
+- Omien lääkkeiden, asetusten ja muistiinpanojen säilyminen uudelleenkäynnistyksessä sekä käyttö ilman verkkoyhteyttä.
+- Android-laitetesti ja itsenäisesti asennettavien testiversioiden valmistelu.
 
 ## Mahdollisia jatkoideoita
 
