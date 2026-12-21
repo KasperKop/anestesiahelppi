@@ -51,3 +51,5 @@ yarn-error.*
 .dev.vars.*
 !.dev.vars.example
 .wrangler/
+credentials.json
+*.keystore

@@ -46,3 +46,47 @@ jobs:
 
       - name: Check Cloudflare deployment bundle
         run: npm run check --prefix cloudflare && npm run test:runtime --prefix cloudflare
+
+  mobile-preview:
+    needs: quality
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: eas-preview
+      cancel-in-progress: false
+    steps:
+      - name: Check preview access
+        id: access
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$EXPO_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "EAS Update skipped. Configure EXPO_TOKEN to enable mobile previews." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.access.outputs.enabled == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.access.outputs.enabled == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install mobile dependencies
+        if: steps.access.outputs.enabled == 'true'
+        run: |
+          npm ci
+          npm install --prefix "$RUNNER_TEMP/eas" eas-cli@28.5.0 --no-audit --no-fund
+      - name: Update compatible test installations
+        if: steps.access.outputs.enabled == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_CHAT_API_URL: ${{ vars.EXPO_PUBLIC_CHAT_API_URL || 'https://anestesiahelppi-chat.koponenkasperi8.workers.dev/chat' }}
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "A newer commit is already on main. Skipping this update."
+            exit 0
+          fi
+          "$RUNNER_TEMP/eas/node_modules/.bin/eas" update --channel preview --environment preview --platform all --message "$GITHUB_SHA" --non-interactive

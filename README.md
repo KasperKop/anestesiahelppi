@@ -21,7 +21,7 @@ Selainversion rinnalla olen aloittanut iOS- ja Android-sovelluksen kehittämisen
 
 Voit kokeilla samaa navigointia puhelimen selaimessa. Pyyhkäise etusivulta vasemmalle avataksesi laskurin tai oikealle päästäksesi omiin pinoihin. Laskurista pääset takaisin etusivulle pyyhkäisemällä oikealle. Alapalkin painikkeet toimivat edelleen.
 
-Androidin laitetestaus on vielä edessä. Sovellusta ei ole julkaistu App Storessa tai Google Playssa. Selaimen ja puhelinsovelluksen paikalliset tallennukset ovat erillisiä.
+Siirryin Expo Go -testauksen jälkeen [asennettavien testiversioiden valmisteluun](docs/mobile-preview.md). Androidille teen APK-paketin ja iPhonella jatkan toistaiseksi Expo Golla. Androidin laitetestaus on vielä edessä. Sovellusta ei ole julkaistu App Storessa tai Google Playssa. Selaimen ja puhelinsovelluksen paikalliset tallennukset ovat erillisiä.
 
 ## Kokeile näin
 

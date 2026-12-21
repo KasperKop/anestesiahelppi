@@ -1,0 +1,19 @@
+{
+  "cli": {
+    "version": ">= 28.5.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "channel": "preview",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_CHAT_API_URL": "https://anestesiahelppi-chat.koponenkasperi8.workers.dev/chat"
+      }
+    }
+  }
+}

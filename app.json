@@ -15,6 +15,18 @@
       "package": "fi.anestesiahelppi.app"
     },
     "web": {},
-    "plugins": ["expo-router", "expo-sqlite", "expo-status-bar"]
+    "plugins": ["expo-router", "expo-sqlite", "expo-status-bar"],
+    "extra": {
+      "eas": {
+        "projectId": "4645d898-0bdb-47c2-a9bd-01a43b712e43"
+      }
+    },
+    "owner": "koponnes-team",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/4645d898-0bdb-47c2-a9bd-01a43b712e43"
+    }
   }
 }
