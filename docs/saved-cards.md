@@ -2,13 +2,15 @@
 
 Halusin löytää samasta paikasta sekä itse kirjoittamani tekstit että asiat, joihin haluan palata myöhemmin. Kortin tyyppi kertoo, mistä sen sisältö on peräisin.
 
-| Kortti               | Mitä tallennuksessa säilyy?                       | Mitä voin muuttaa?                                                                                                           |
-| -------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Oma muistiinpano     | Oma teksti ja siitä muodostettu otsikko           | Otsikko ja teksti ovat muokattavissa.                                                                                        |
-| Tutkimushaun vastaus | Kysymys, vastaus ja lähdetiedot tallennushetkellä | Oma muokkaus näkyy erikseen. **Näytä alkuperäinen vastaus** avaa tallennetun vastauksen viitteineen.                         |
-| Laimennus            | Syötteet ja laskentavaiheet                       | **Avaa laskurissa** vie laskelman muokattavaksi. Kortin oma teksti on erillinen, ja **Näytä laskurin tulos** avaa laskelman. |
+| Kortti               | Mitä tallennuksessa säilyy?                       | Mitä voin muuttaa?                                                                                                                    |
+| -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Oma muistiinpano     | Oma teksti ja siitä muodostettu otsikko           | Otsikko ja teksti ovat muokattavissa.                                                                                                 |
+| Tutkimushaun vastaus | Kysymys, vastaus ja lähdetiedot tallennushetkellä | Oma muokkaus näkyy erikseen. **Näytä alkuperäinen vastaus** avaa tallennetun vastauksen viitteineen.                                  |
+| Laimennus            | Syötteet ja laskentavaiheet                       | **Avaa laskurissa** vie laskelman muokattavaksi. Kortilla näkyy uusin tallennettu laskelma. **Näytä oma teksti** avaa oman merkinnän. |
 
-Omassa muokkauksessa oleva teksti säilyy, vaikka lasken laimennuksen uudelleen. Siihen itse kirjoittamani luvut eivät päivity laskurin mukana. Laskelman näyttö muodostuu tallennetuista syötteistä nykyisellä [laskentakoodilla](../src/dilution/model.ts). Tallennettu tutkimusvastaus puolestaan ei päivity, vaikka verkkolähde muuttuisi.
+Kun päivitän laskelman, kortin esikatselu ja kopiointi käyttävät uusinta tallennettua tulosta. Oma tekstini säilyy erikseen. Siihen itse kirjoittamani luvut eivät päivity laskurin mukana. Laskelman näyttö muodostuu tallennetuista syötteistä nykyisellä [laskentakoodilla](../src/dilution/model.ts). Tallennettu tutkimusvastaus puolestaan ei päivity, vaikka verkkolähde muuttuisi.
+
+Jos tallennetun laimennuksen syötteet ovat puutteelliset, kortti kertoo siitä. Silloin en voi avata laskelmaa laskurissa tai kopioida sitä tuloksena. Oma merkintä on yhä luettavissa, ja muut kortit toimivat normaalisti. Viallisen kortin voi poistaa erillisellä vahvistuksella.
 
 ## Korttien järjestäminen
 

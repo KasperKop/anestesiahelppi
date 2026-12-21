@@ -143,3 +143,20 @@ it('uses the displayed range and ignores absent or invalid strengths', () => {
   expect(presetVolume('5 µg', fentanyl, '0')).toBeUndefined();
   expect(presetVolume('1,5 µg', fentanyl, '3')).toBe('0,5 ml');
 });
+
+it('keeps small positive overrides visible in the preview, card and volume', () => {
+  const drug = drugs[4];
+  const dose = parseDose(drug, '0,01', '')!;
+  const overrides = {
+    [drug.id]: { ...dose, modifiedAt: '2026-12-21T00:00:00Z' },
+  };
+  for (let weight = 3; weight <= 30; weight++) {
+    const preview = calculateDose(drug, weight, dose);
+    expect(resolveDrug(drug, weight, overrides).value).toBe(preview);
+    expect(preview).not.toBe('0 mg');
+  }
+  expect(calculateDose(drug, 3, dose)).toBe('0,03 mg');
+  expect(presetVolume(resolveDrug(drug, 3, overrides).value, drug, '1')).toBe(
+    '0,03 ml',
+  );
+});

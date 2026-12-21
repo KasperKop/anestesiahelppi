@@ -177,3 +177,80 @@ it('keeps the measured shelf mounted when returning from a stack', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Omat pinot' }));
   expect(screen.getByRole('button', cover)).toBe(initial);
 });
+
+const form = {
+  type: 'dry' as const,
+  name: 'Testi',
+  amount: '1',
+  unit: 'mg',
+  vol: '2',
+  sol: 'Testi',
+  take: '',
+  plus: '',
+  steps: [],
+};
+function saveExample() {
+  stored = changeMemory(stored, {
+    type: 'saveDilution',
+    id: 'calc',
+    form,
+    edit: false,
+  });
+}
+async function openExample() {
+  await renderSaved();
+  await fireEvent.press(
+    await screen.findByRole('button', { name: 'Laimennukset (1)' }),
+  );
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Avaa kortti: Testi' }),
+  );
+}
+it('shows the latest calculation separately from the preserved personal text', async () => {
+  saveExample();
+  const card = stored.cards[2];
+  const text = 'Oma teksti ' + card.answer.body;
+  stored = changeMemory(stored, {
+    type: 'editCard',
+    id: 'calc',
+    title: 'Ennen',
+    text,
+    stackId: card.stackId,
+  });
+  stored = changeMemory(stored, {
+    type: 'saveDilution',
+    id: 'calc',
+    form: { ...form, amount: '2' },
+    edit: true,
+  });
+  await openExample();
+  expect(screen.queryByText(/0,5 mg\/ml/)).toBeNull();
+  expect(screen.getAllByText(/→ 2 ml, 1 mg\/ml/).length).toBeGreaterThan(0);
+  expect(
+    screen.getByRole('button', { name: 'Kopioi laskurin tulos' }),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByText('Näytä oma teksti'));
+  expect(screen.getByText(text)).toBeTruthy();
+  expect(screen.getByText(/Oma teksti ei päivity/)).toBeTruthy();
+  await fireEvent.press(
+    screen.getByRole('button', { name: 'Muokkaa korttia' }),
+  );
+  expect(screen.getByLabelText('Muistiinpanon teksti')).toHaveDisplayValue(
+    text,
+  );
+});
+it('isolates a broken calculation and only deletes it after confirmation', async () => {
+  saveExample();
+  const otherCards = stored.cards.slice(0, 2);
+  Reflect.deleteProperty(stored.cards[2].dilution!.form, 'steps');
+  await openExample();
+  expect(
+    screen.getAllByText(/Laskelman tiedot ovat puutteelliset/).length,
+  ).toBeGreaterThan(0);
+  expect(screen.queryByText('Avaa laskurissa')).toBeNull();
+  expect(screen.queryByText(/Kopioi/)).toBeNull();
+  await fireEvent.press(screen.getByText('Poista kortti'));
+  expect(stored.cards).toHaveLength(3);
+  await fireEvent.press(screen.getByText('Poista kortti pysyvästi'));
+  await waitFor(() => expect(stored.cards).toEqual(otherCards));
+});

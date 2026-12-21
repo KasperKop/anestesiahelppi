@@ -18,7 +18,7 @@ Propofolin alkuperäiset vaihteluvälit on kirjattu painoittain. En halunnut pä
 
 ### Vahvuus, tilavuus ja oletusten palautus
 
-Valmiille lääkkeelle voidaan tallentaa vahvuus annoksen omassa massayksikössä millilitraa kohti. `presetVolume` käyttää näytettäväksi muotoiltua annosta. Siksi annoksen pyöristys voi vaikuttaa tilavuuteen. Ondansetronin muutettu annos näytetään enintään yhdellä desimaalilla, muiden enintään kahdella. Pieni arvo voi pyöristyä näytöllä nollaksi.
+Valmiille lääkkeelle voidaan tallentaa vahvuus annoksen omassa massayksikössä millilitraa kohti. `presetVolume` käyttää näytettäväksi muotoiltua annosta. Siksi annoksen pyöristys voi vaikuttaa tilavuuteen. Ondansetronin muutettu annos näytetään enintään yhdellä desimaalilla, muiden enintään kahdella. Jos positiivinen annos pyöristyisi näytöllä nollaksi, näytän sen kahdella desimaalilla. Sama poikkeus koskee asetusten esikatselua ja painokorttia.
 
 Kynäkuvake kertoo muutetusta annoksesta. Oletusten palautus poistaa annosmuutokset. Erikseen tallennetut vahvuudet ja omat lääkkeet säilyvät. Vahvuus poistuu tyhjentämällä sen kenttä ja tallentamalla muutos.
 

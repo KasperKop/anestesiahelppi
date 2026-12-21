@@ -14,7 +14,7 @@ import {
   Calculator as CalculatorIcon,
   Folder,
 } from 'lucide-react-native';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   Keyboard,
@@ -29,7 +29,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Panel, ui } from '@/src/ui/primitives';
 import { useMemory } from '@/src/memory/context';
 import { newId } from '@/src/chat/types';
-import { initial, evaluate, lines } from '@/src/dilution/model';
+import {
+  initial,
+  evaluate,
+  lines,
+  savedDilution,
+  sameForm,
+  invalidDilutionMessage,
+} from '@/src/dilution/model';
 import { formatConcentration, type Form } from '@/src/dilution/math';
 export default function Calculator() {
   const onDockScroll = useDockScroll();
@@ -50,14 +57,19 @@ export default function Calculator() {
   const key = params.cardId + ':' + params.visit;
   if (m.ready && params.cardId && loaded !== key) {
     setLoaded(key);
-    let c = m.state.cards.find((x) => x.id === params.cardId);
-    if (c?.dilution) {
+    const c = m.state.cards.find((x) => x.id === params.cardId);
+    if (c && c.dilution !== undefined) {
+      const result = savedDilution(c.dilution?.form);
       setPreview(false);
       hide();
       Q(false);
-      F(c.dilution.form);
-      E(c.id);
-      N('');
+      if (result) {
+        F(result.form);
+        E(c.id);
+        N('');
+      } else {
+        N(invalidDilutionMessage);
+      }
       S({});
       C(false);
     }
@@ -206,9 +218,11 @@ export default function Calculator() {
   }
 
   const card = m.state.cards.find((c) => c.id === edit);
-  const saved =
-    !!card?.dilution &&
-    JSON.stringify(card.dilution.form) === JSON.stringify(f);
+  const savedForm = useMemo(
+    () => savedDilution(card?.dilution?.form)?.form,
+    [card?.dilution?.form],
+  );
+  const saved = !!savedForm && sameForm(savedForm, f);
   const stacks = m.state.stacks;
   const stackName = card
     ? (stacks.find((s) => s.id === card.stackId)?.name ?? 'Järjestämättömät')

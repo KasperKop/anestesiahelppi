@@ -112,3 +112,20 @@ test('legacy cards regenerate presentation from inputs and exact values persist'
   });
   expect(savedDilution(form).text).toContain('≈ 0,0333 mg/ml (≈ 33,3 µg/ml)');
 });
+
+test('unreadable saved inputs never produce a result from incomplete data', () => {
+  const { savedDilution } = require('../src/dilution/model');
+  const form = { ...f, name: 'Testi', take: '', plus: '' };
+  for (const value of [
+    null,
+    {},
+    { ...form, type: 'x' },
+    { ...form, steps: [null] },
+    { ...form, steps: [{}] },
+    { ...form, unit: '?' },
+    { ...form, vol: '0' },
+    { ...form, sol: 5 },
+  ]) {
+    expect(savedDilution(value)).toBeNull();
+  }
+});

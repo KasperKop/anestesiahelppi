@@ -102,8 +102,12 @@ export function parseDose(
   return validDose(drug, dose) ? dose : undefined;
 }
 export function calculateDose(drug: Drug, weight: number, dose: Dose) {
-  const amount = (perKg: number) =>
-    formatNumber(weightDose(weight, perKg, drug.minimumDose), drug.decimals);
+  const amount = (perKg: number) => {
+    const value = weightDose(weight, perKg, drug.minimumDose);
+    const shown = formatNumber(value, drug.decimals);
+    // Overrides have at most two decimals and card weights are whole kilograms.
+    return shown === '0' && value > 0 ? formatNumber(value, 2) : shown;
+  };
   return `${amount(dose.dosePerKg)}${dose.maxDosePerKg === undefined ? '' : `–${amount(dose.maxDosePerKg)}`} ${drug.unit}`;
 }
 export function defaultValue(drug: Drug, weight: number): string {

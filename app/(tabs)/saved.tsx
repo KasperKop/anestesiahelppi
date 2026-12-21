@@ -368,15 +368,15 @@ export default function SavedScreen() {
                       onPress={() => ask(true)}
                     />
                   )}
-                  {opened && !editing && (
+                  {opened && !editing && !info?.invalid && (
                     <Tool
                       label="Muokkaa korttia"
                       icon="pencil"
                       onPress={() => {
                         reset();
                         update({
-                          title: info!.title,
-                          text: info!.text,
+                          title: opened.custom?.title ?? info!.title,
+                          text: opened.custom?.text ?? info!.text,
                           stackId: opened.stackId,
                         });
                         edit(true);
@@ -471,7 +471,10 @@ export default function SavedScreen() {
                       <Input
                         label="Otsikko"
                         value={draft.title}
-                        maxLength={Math.max(120, info.title.length)}
+                        maxLength={Math.max(
+                          120,
+                          opened.custom?.title.length ?? info.title.length,
+                        )}
                         onChangeText={(title) => update({ ...draft, title })}
                       />
                       <Text style={ui.body}>
@@ -482,7 +485,10 @@ export default function SavedScreen() {
                         multiline
                         textAlignVertical="top"
                         editable={!busy}
-                        maxLength={Math.max(10000, info.text.length)}
+                        maxLength={Math.max(
+                          10000,
+                          opened.custom?.text.length ?? info.text.length,
+                        )}
                         style={[ui.input, { minHeight: 130, maxHeight: 240 }]}
                         value={draft.text}
                         onChangeText={(text) => update({ ...draft, text })}
@@ -491,7 +497,7 @@ export default function SavedScreen() {
                         <Text style={ui.small}>
                           Muokkaat omaa tekstiä.{' '}
                           {opened.dilution
-                            ? 'Muuta laskennan arvoja laskurissa.'
+                            ? 'Muuta laskennan arvoja laskurissa. Oma teksti ei päivity laskelman mukana.'
                             : 'Alkuperäinen vastaus lähteineen säilyy.'}
                         </Text>
                       )}
@@ -587,10 +593,12 @@ export default function SavedScreen() {
                       <Text style={ui.label}>
                         {info.kind.toLocaleUpperCase('fi')}
                       </Text>
-                      {opened.custom && (
+                      {opened.custom && !opened.dilution && !info.invalid && (
                         <Text style={ui.small}>Oma muokkaus</Text>
                       )}
-                      {(opened.answer.mode === 'note' || opened.custom) && (
+                      {(opened.answer.mode === 'note' ||
+                        opened.custom ||
+                        info.invalid) && (
                         <>
                           <Text accessibilityRole="header" style={ui.heading}>
                             {info.title}
@@ -603,17 +611,34 @@ export default function SavedScreen() {
                       {opened.custom && (
                         <Button
                           label={
-                            source
-                              ? 'Piilota alkuperäinen'
-                              : opened.dilution
-                                ? 'Näytä laskurin tulos'
+                            opened.dilution || info.invalid
+                              ? source
+                                ? 'Piilota oma teksti'
+                                : 'Näytä oma teksti'
+                              : source
+                                ? 'Piilota alkuperäinen'
                                 : 'Näytä alkuperäinen vastaus'
                           }
                           onPress={() => showSource(!source)}
                         />
                       )}
-                      {(!opened.custom || source) &&
-                        (opened.answer.mode !== 'note' ? (
+                      {(opened.dilution || info.invalid) &&
+                        source &&
+                        opened.custom && (
+                          <>
+                            <Text style={{ color: '#744710' }}>
+                              Oma teksti ei päivity laskelman mukana. Se voi
+                              sisältää aiempia arvoja.
+                            </Text>
+                            <Text style={ui.title}>{opened.custom.title}</Text>
+                            <Text selectable style={ui.body}>
+                              {opened.custom.text}
+                            </Text>
+                          </>
+                        )}
+                      {!info.invalid &&
+                        opened.answer.mode !== 'note' &&
+                        (!opened.custom || source) && (
                           <>
                             <Text style={ui.small}>KYSYMYS</Text>
                             <Text style={ui.body}>
@@ -621,17 +646,15 @@ export default function SavedScreen() {
                             </Text>
                             <AnswerCard answer={opened.answer} />
                           </>
-                        ) : (
-                          opened.custom && (
-                            <>
-                              <Text style={ui.title}>
-                                {opened.answer.title}
-                              </Text>
-                              <Text style={ui.body}>{info.original}</Text>
-                            </>
-                          )
-                        ))}
-                      {opened.dilution && (
+                        )}
+                      {info.invalid && (
+                        <Button
+                          label="Poista kortti"
+                          disabled={busy}
+                          onPress={() => ask(true)}
+                        />
+                      )}
+                      {opened.dilution && !info.invalid && (
                         <>
                           <Button
                             label="Avaa laskurissa"
@@ -647,7 +670,11 @@ export default function SavedScreen() {
                             }}
                           />
                           <Button
-                            label="Kopioi teksti"
+                            label={
+                              opened.custom
+                                ? 'Kopioi laskurin tulos'
+                                : 'Kopioi teksti'
+                            }
                             onPress={async () => {
                               try {
                                 const text = info.title + '\n' + info.text;

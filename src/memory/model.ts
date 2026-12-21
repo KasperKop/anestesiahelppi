@@ -1,4 +1,9 @@
-import { evaluate, lines } from '../dilution/model';
+import {
+  evaluate,
+  lines,
+  savedDilution,
+  invalidDilutionMessage,
+} from '../dilution/model';
 import type { Form, Row } from '../dilution/math';
 import { Answer, newId } from '../chat/types';
 import { isAnswer } from '../chat/client';
@@ -172,9 +177,11 @@ export function changeMemory(
             id: card.id,
             stackId: action.stackId,
           });
-    const original = card.dilution
-      ? lines(evaluate(card.dilution.form).rows)
-      : card.answer.body;
+    const original =
+      card.dilution !== undefined
+        ? savedDilution(card.dilution?.form)?.text
+        : card.answer.body;
+    if (original === undefined) throw Error(invalidDilutionMessage);
     if (title === card.answer.title && text === original && !card.custom)
       return moved;
     // Keep source-backed content separate from personal edits.

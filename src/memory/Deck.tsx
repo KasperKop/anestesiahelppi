@@ -13,21 +13,28 @@ import {
 } from 'react-native';
 import { Icon, IconName } from '../ui/Icon';
 import { ui } from '../ui/primitives';
-import { savedDilution } from '../dilution/model';
+import { savedDilution, invalidDilutionMessage } from '../dilution/model';
 import type { MemoryStack, SavedCard } from './model';
 
 export function display(c: SavedCard) {
-  const original = c.dilution
-    ? savedDilution(c.dilution.form).text
-    : c.answer.body;
+  if (c.dilution !== undefined) {
+    const result = savedDilution(c.dilution?.form);
+    return {
+      title: result?.form.name.trim() || c.answer.title,
+      text: result?.text ?? invalidDilutionMessage,
+      invalid: !result,
+      kind: !result
+        ? 'Laimennus · Virheellinen tallenne'
+        : 'Laimennus · ' +
+          (result.form.type === 'dry' ? 'Kuiva-aine' : 'Neste'),
+    };
+  }
   return {
     title: c.custom?.title ?? c.answer.title,
-    text: c.custom?.text ?? original,
-    original,
-    kind: c.dilution
-      ? 'Laimennus · ' +
-        (c.dilution.form.type === 'dry' ? 'Kuiva-aine' : 'Neste')
-      : c.answer.mode === 'note'
+    text: c.custom?.text ?? c.answer.body,
+    invalid: false,
+    kind:
+      c.answer.mode === 'note'
         ? 'Oma muistiinpano'
         : c.answer.mode === 'demo'
           ? 'Valmis esimerkki'
