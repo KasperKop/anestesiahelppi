@@ -1,68 +1,47 @@
-# Chatin toiminta ja lähteet
+# Miten tutkimushaku muodostaa vastauksen?
 
-Päivitetty 20.9.2026. Julkaistu chat on yleisten oppimiskysymysten hakudemo. Se käyttää julkisia lähdepalveluja, ei projektin omaa tarkistettua korpusta. Wikiartikkeleita ja tutkimusabstrakteja ei merkitä kliinisesti tarkistetuiksi.
+Halusin tehdä näkyväksi sen, mitä tapahtuu suomenkielisen kysymyksen ja lyhyen vastauksen välissä. Siksi vastauksesta voi avata hakusanat, hakujen onnistumisen ja viitteisiin liittyvät tekstikatkelmat.
 
-## Kysymyksestä vastaukseen
+## Yhden kysymyksen matka
 
-1. Groqin `openai/gpt-oss-120b` muodostaa yleisestä kysymyksestä lyhyet englanninkieliset hakusanat. Potilaskohtaiset ohjeet ja lääkeannoskysymykset on rajattu pois.
-2. Palvelin hakee neljästä ennalta valitusta palvelusta. Alkuperäinen kysymys menee Groqille; lähdepalveluille menevät hakusanat.
-3. Käyttöehdoiltaan sopivat katkelmat annetaan mallille. Otsikko yksin ei kelpaa vastauksen perusteeksi.
-4. Malli palauttaa suomenkielisen tiivistelmän ja katkelmatunnisteet. Palvelin tarkistaa tunnisteet ja rakentaa viitteet haetuista tiedoista.
-5. Hakusanat, hakujen tilat, lähdekatkelmat ja lisenssit löytyvät **Näytä lähteet** -painikkeesta. Sydäntallennus säilyttää vastauksen ja sen metatiedot paikallisena kopiona.
+1. [Sovellus](../src/chat/client.ts) lähettää kirjoitetun kysymyksen palvelimelle. Mukaan ei liitetä painoa, aikaisempia viestejä tai tallennettuja kortteja.
+2. [Hakusanojen muodostus](../server/research.mjs) lähettää kysymyksen Groqille. Mallina on `openai/gpt-oss-120b`. Sitä pyydetään rajaamaan haku yleisiin oppimiskysymyksiin ja tuottamaan lyhyt englanninkielinen haku. Rajaus voi epäonnistua. Demoon ei kuulu potilastietoja.
+3. Palvelin tekee haut neljästä ennalta valitusta palvelusta. Se yhdistää päällekkäiset löydökset ja valitsee käyttöön sopivia tekstejä. Pelkkä otsikko ei riitä.
+4. Jos katkelmia löytyi, [tiivistystoiminto](../server/chat.mjs) antaa mallille kysymyksen ja valitut katkelmat. Malli palauttaa otsikon, suomenkielisen vastauksen ja käyttämiensä katkelmien tunnisteet.
+5. Palvelin tarkistaa, että tunnisteet löytyvät hausta, ja muodostaa viitteet itse. [Vastauskortti](../src/chat/AnswerCard.tsx) näyttää lähdetiedot **Näytä lähteet** -painikkeesta.
 
-Jos riittävää tukea ei löydy, vastaus kertoo tiedon puuttumisesta. Yhden lähdepalvelun virhe ei estä muiden käyttöä; virhe näkyy hakutiedoissa. Kaikkien lähteiden yhteysvirhe on palveluvirhe, ei väite tiedon puuttumisesta.
+Tarkistus vastaa kysymykseen _”Oliko viitattu katkelma mukana haussa?”_ Vielä jää lukijan arvioitavaksi, tukeeko katkelma mallin väitettä. [Yhdessä kokeilussani](chat-evaluation.md) tämä ero tuli erityisen hyvin esiin.
 
-## Vastausten muotoilu
+## Mitä eri palveluista haetaan?
 
-21.9.2026 päivitetty ohje painottaa konkreettista, lähteisiin perustuvaa oppimisvastausta. Tavallinen pituus on 60–150 sanaa. Vastaus alkaa **Lyhyesti:**-kohdalla. **Käytännössä:** sisältää 3–5 valmisteluun, seurantaan tai käsittelyyn liittyvää huomiota vain, jos lähteet tukevat niitä. **Huomioi:** kertoo tarvittaessa olennaisen rajoituksen. Lyhyt määritelmä ei tarvitse kaikkia osioita eikä tekstiä venytetä sanamäärän vuoksi.
+| Palvelu        | Miten käsittelen tuloksia?                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| PubMed         | Enintään neljän julkaisun otsikko ja tunnistetiedot. PubMedin abstraktitekstiä ei kopioida mallille.                              |
+| Europe PMC     | Enintään kuusi avointa tulosta. Tiivistykseen valitaan vain abstrakteja, joille tunnistetaan CC BY tai CC0.                       |
+| DOAJ           | Enintään kuusi tulosta. Käytän CC0-metatietoihin sisältyviä abstrakteja. Kustantajan kokotekstiä ei haeta.                        |
+| WikiAnesthesia | Enintään kolmen sivun teksti. Mukaan voi päästä kaksi enintään 5 500 merkin alkuosaa. Tyhjät sivut ja lähdeluettelot jäävät pois. |
 
-Ohje ei salli annosvastauksia, potilaskohtaisia toimintaohjeita tai lähteettömän ”asiantuntijakäytännön” lisäämistä. Näytön varmuutta ei päätellä pelkästä tutkimusasetelmasta. Viitteet jäävät lähdepainikkeen taakse. Malliasetus on edelleen `reasoning_effort: low`; muotoiluohje ei muuta lähdepalvelujen hakua tai tee hoitosuosituksista automaattisesti ensisijaisia.
+Yhdistän samoja julkaisuja PMID- ja DOI-tunnisteilla. Tiivistykseen voi päästä wikiotteiden lisäksi enintään kolme 120–6 000 merkin tutkimustiivistelmää. Koodi suodattaa tunnistamiaan peruutus-, huolenilmaisu- ja ennakkojulkaisumerkintöjä. Kaikki merkinnät eivät välttämättä näy hakutiedoissa.
 
-## Lähteiden erot
+Valikoima riippuu hakusanoista, tulosjärjestyksestä, saatavilla olevista teksteistä ja niiden käyttöehdoista. Haku ei käy läpi kaikkea tutkimuskirjallisuutta eikä aseta hoitosuosituksia automaattisesti etusijalle. Wikiartikkelin ja tutkimustiivistelmän erotan lähdetiedoissa.
 
-| Lähde          | Mitä haetaan ja käytetään?                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| PubMed         | Enintään 4 artikkelin otsikko-, PMID- ja DOI-tiedot. PubMedin abstraktitekstiä ei kopioida mallille.                                                                     |
-| Europe PMC     | Enintään 6 avointa hakutulosta. Vain selvästi CC BY- tai CC0-lisensoidut abstraktit kelpaavat tiivistelmään.                                                             |
-| DOAJ           | Enintään 6 hakutulosta. Abstraktimetatietoja käytetään DOAJ:n CC0-ehtojen perusteella; tämä ei anna oikeutta kustantajan kokotekstiin.                                   |
-| WikiAnesthesia | Enintään 3 wikiartikkelin tekstihaku. Mallille valitaan enintään 2 alkuosan katkelmaa, korkeintaan 5 500 merkkiä kumpikin. Tyhjät sivut ja lähdeluettelot jätetään pois. |
+## Milloin vastausta ei synny?
 
-Tutkimuksista käytetään enintään kolmea kokonaista abstraktia, 120–6 000 merkkiä kutakin. PMID- ja DOI-tunnisteilla yhdistetään päällekkäisiä julkaisuja. Palautetuissa metatiedoissa näkyvä peruutus-, huolenilmaisu- tai preprint-merkintä sulkee tutkimuksen pois tiivistelmästä. Tämä ei takaa kaikkien tällaisten merkintöjen havaitsemista.
+- Jos malli rajaa kysymyksen haun ulkopuolelle, lähdepalveluihin ei lähetetä hakua. Annoskysymykset ja potilaskohtaiset ohjeet on rajattu pois mallille annetussa ohjeessa.
+- Jos hausta puuttuu sopiva tekstikatkelma, palvelin voi kertoa tuen puuttumisesta ilman toista mallikutsua. Se ei tarkoita, ettei aiheesta olisi tutkimusta.
+- Jos yksi lähdepalvelu ei vastaa, muiden tuloksia voi silti käyttää. Kaikkien hakujen epäonnistuminen näkyy palveluvirheenä.
+- Jos mallin vastauksessa on tuntematon katkelmatunniste, palvelin hylkää vastauksen.
 
-Haku ei lataa tutkimusten kokotekstejä eikä koko wikiä. WikiAnesthesian usean sivun kokotekstiotteet haetaan erikseen, koska sen TextExtracts-rajapinta palauttaa vain yhden kokonaisen otteen pyyntöä kohden. Kuvia, laskureita ja sivujen linkittämiä julkaisuja ei tuoda sovellukseen.
+## Miten olen rajannut vastausta?
 
-## WikiAnesthesian lisenssi ja tekijät
+Mallin ohjeessa tavoittelen lyhyttä suomenkielistä tiivistelmää. **Lyhyesti** kertoo ydinasian. **Käytännössä** ja **Huomioi** täydentävät sitä vain silloin, kun katkelmista löytyy niille tukea. Tavallinen tavoite on 60–150 sanaa. Mallin noudattama rakenne ja vastauksen oikeellisuus ovat eri asioita.
 
-WikiAnesthesian [tekijänoikeusosio](https://wikianesthesia.org/wiki/WikiAnesthesia:General_disclaimer) ilmoittaa lisenssiksi CC BY-SA 4.0:n. Samalla sivulla on myös yleistä henkilökohtaiseen käyttöön viittaavaa sanamuotoa. Toteutus perustuu nimenomaiseen tekstin lisenssimerkintään: viitteessä säilytetään artikkelin versiolinkki, tekijähistoria, lisenssi ja hakupäivä. Wikiin perustuva vastausteksti merkitään tekoälyllä lyhennetyksi ja käännetyksi CC BY-SA 4.0 -tekstiksi.
+Yhdestä kysymyksestä syntyy enintään kaksi mallikutsua. Hakusanoille varataan 10 sekuntia, yksittäiselle lähdepyynnölle 12 sekuntia ja tiivistykselle 20 sekuntia. Asiakas odottaa yhteensä enintään 65 sekuntia. Lähdepalvelun vastauksen kokoraja on 600 000 tavua. Palvelin ei seuraa uudelleenohjauksia. [Yhteinen käyttöraja ja tietojen käsittely](cloudflare-deployment.md)
 
-Merkintä ei muuta sovelluskoodin tai erikseen lisensoitujen tutkimusabstraktien lisenssiä. Rajapinnan `rightsinfo` on tyhjä, joten sitä ei käytetä lisenssin päättelemiseen. Käyttöehdot on tarkistettava uudelleen, jos käyttöä laajennetaan esimerkiksi kaupalliseksi.
+## Lähdemerkinnät ja tallennus
 
-## Rajat
+WikiAnesthesiaan perustuvan tekstin yhteydessä näytän versiolinkin, tekijähistorian, hakuajan sekä tiedon tekoälyllä tehdystä lyhentämisestä ja kääntämisestä. Merkintä perustuu [WikiAnesthesian CC BY-SA 4.0 -lisenssitietoon](https://wikianesthesia.org/wiki/WikiAnesthesia:General_disclaimer). Samalla sivulla mainitaan myös henkilökohtainen käyttö. Käyttöehtojen soveltuvuus laajempaan käyttöön vaatii erillisen tarkistuksen.
 
-- Yhteinen 50 hyväksytyn pyynnön päiväkohtainen kiintiö, vähintään 60 sekuntia pyyntöjen välissä.
-- Enintään kaksi Groq-kutsua kysymystä kohden: hakusanojen muodostus ja tiivistys. Tyhjä tai estetty haku ei tarvitse tiivistyskutsua.
-- Hakusanojen muodostuksen aikaraja 10 s, yksittäisen lähdepyynnön 12 s, tiivistyksen 20 s ja asiakkaan kokonaisodotuksen 65 s.
-- Lähdepalvelujen vastauskoko on rajattu 600 kilotavuun. Uudelleenohjauksia ei seurata eikä satunnaisia kustantajalinkkejä haeta.
-- Tallennetut vastaukset eivät päivity lähteiden muuttuessa. Niille ei keksitä tarkistajaa tai kliinisiä tarkistuspäiviä.
+[Omiin pinoihin](saved-cards.md) tallennettu vastaus säilyttää senhetkiset viitteet. Uusi tutkimus tai muutos wikiartikkelissa ei päivitä vanhaa korttia.
 
-[Cloudflare-ohje](cloudflare-deployment.md) kertoo käyttöönoton, sulkemisen ja tietojen käsittelyn.
-
-## Tehdyt tarkistukset
-
-19.9.2026 julkaistussa selaindemossa kysymys anestesiasyvyyden seurannasta palautti hakutuloksia kolmesta tutkimuspalvelusta ja viittasi kolmeen Europe PMC:n abstraktiin. Tallennus säilyi sivun päivityksessä. Keksitty monitorinimi `Zyxqvorn` palautti tyhjän haun eikä keksittyä laitekuvausta. Yksi potilaskohtainen annoskysymys palautti rajauksen.
-
-Ensimmäinen tutkimustiivistelmä yleisti pienen tutkimusotoksen havaintoja. Mallin ohjetta muutettiin kuvaamaan yksittäisten tutkimusten tuloksia ja niiden rajoja. Tämä ei takaa kaikkien vastausten oikeellisuutta.
-
-Cloudflaren workerd-ajoympäristössä havaittiin, ettei `redirect: 'error'` toiminut käytetyssä versiossa. Kutsut vaihdettiin `manual`-tilaan ja ei-onnistuneet vastaukset hylätään. Kaksi workerd-testiä varmistaa kyselyn ja uudelleenohjauksen hylkäyksen ilman tunnisteiden välittämistä eteenpäin.
-
-20.9.2026 kysymys yhdistetystä spinaali-epiduraalipuudutuksesta palautti WikiAnesthesiaan perustuvan vastauksen. Viite, tekijähistoria ja lisenssi näkyivät, ja tallennettu kortti säilyi sivun päivityksessä. PubMed-haku epäonnistui tässä kokeessa ja virhe näkyi oikein muiden lähteiden tulosten rinnalla.
-
-Automaattiset testit kattavat muun muassa käyttöoikeussuodatuksen, päällekkäiset tulokset, tyhjät sivut, lähdepalvelujen virheet, katkelmatunnisteet ja tallennuksen. [Laajempi vastausten laadun arviointi](chat-evaluation.md) on edelleen tekemättä.
-
-## Rajapintojen ohjeet
-
-- [PubMed E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25497/)
-- [PubMedin käyttöehdot](https://www.ncbi.nlm.nih.gov/About/disclaimer.html)
-- [Europe PMC](https://europepmc.org/RestfulWebService)
-- [DOAJ:n käyttöehdot](https://doaj.org/docs/faq/)
-- [Groqin rakenteinen vastaus](https://console.groq.com/docs/structured-outputs)
+[PubMed E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25497/) · [PubMedin käyttöehdot](https://www.ncbi.nlm.nih.gov/About/disclaimer.html) · [Europe PMC](https://europepmc.org/RestfulWebService) · [DOAJ](https://doaj.org/docs/faq/) · [Groqin rakenteiset vastaukset](https://console.groq.com/docs/structured-outputs)

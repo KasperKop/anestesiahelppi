@@ -1,21 +1,17 @@
-# Sisällön rajat
+# Mitä demosta voi päätellä?
 
-Anestesiahelppi on harrastus- ja portfolioprojekti. Sisältöä ei ole validoitu potilastyöhön. Tämän dokumentin tarkoitus on kuvata nykyiset rajat, ei antaa sertifiointia tai arviota sovelluksen sääntelyasemasta.
+Olen tehnyt Anestesiahelpin oppiakseni sovelluskehitystä ja kokeillakseni sairaalatyöstä tuttuja käyttöliittymätilanteita. Sovelluksen sisältöä, laskentaa ja vastauksia ei ole validoitu potilastyöhön. **Demoon ei kuulu potilastietoja**, myöskään omiin muistiinpanoihin tai paikallisiin asetuksiin.
 
-## Nykyinen sisältö
+## Tiedon alkuperä vaihtelee
 
-**Painokortit** näyttävät projektiin tuotuja taulukkoarvoja, myös lääkeannoksia. Ne eivät ole tarkistettuja hoito-ohjeita. Sovellus ei korvaa paikallisia ohjeita tai alkuperäislähteen tarkistamista.
+- [Painokortit](dose-settings.md) yhdistelevät taulukkoarvoja, laskusääntöjä ja omia asetuksia. Poikkeamavaroitus vertaa syötettä oletukseen. Sen perusteella ei voi arvioida annoksen sopivuutta.
+- [Laimennuslaskuri](../src/dilution/math.js) käsittelee syötettyjä lukuja ja yksiköitä. Se ei tarkista valmisteen soveltuvuutta. Kuiva-aineen viemää tilavuutta ei huomioida.
+- [Elvytystiivistelmät](resuscitation.md) ja [hätätilannekortit](emergency-cards.md) ovat valikoituja otteita. Mukana on myös annostietoja. Niiden ajantasaisuus ei päivity automaattisesti.
+- [Tutkimushaussa](research-demo.md) mallia ohjataan rajaamaan pois annoskysymykset ja potilaskohtaiset ohjeet. Rajaus voi epäonnistua. Viitteen tunnisteen tarkistaminen ei kerro, tukeeko lähde jokaista väitettä.
+- [Tallennettu vastaus](saved-cards.md) on kopio yhdestä hausta. Oma muokkaus ja alkuperäinen vastaus voivat poiketa toisistaan.
 
-**Chat** hakee yleistä oppimistietoa rajatuista tutkimusabstrakteista ja WikiAnesthesian katkelmista. Se ei saa painovalitsimen arvoa. Potilaskohtaiset ohjeet ja annoskysymykset on rajattu pois, mutta LLM:n rajaukset eivät takaa kaikkien virheiden tunnistamista. Lähdetunnisteen tekninen tarkistus ei todista väitteen oikeellisuutta.
+## Mitä lähtee laitteelta?
 
-**Tallennetut vastaukset** ovat paikallisia kopioita. Ne eivät päivity automaattisesti eikä tallentaminen tee niistä tarkistettuja.
+Tutkimushaun kysymys kulkee palvelimen kautta Groqille jo hakusanojen muodostamista varten. Rajauspäätös voi siis syntyä vasta kysymyksen lähettämisen jälkeen. Lähdepalvelut saavat hakusanat. Painovalitsimen lukemaa, omia asetuksia ja kortteja ei liitetä kysymykseen. [Palvelimen tietojen käsittely](cloudflare-deployment.md)
 
-**Hätätilannekortit** ovat 12 tilanteen oppimistiivistelmiä. Paikallisten numeroiden ja sijaintien poistaminen ei tee niistä yleisesti hyväksyttyjä ohjeita. Annos- ja laimennostaulukot on rajattu pois, eikä lisätietonäkymä ole täydellinen hoitoprotokolla. Sisältöä ei päivitetä automaattisesti. [Lähteet, päiväykset ja rajaukset](emergency-cards.md).
-
-Potilastietoja ei pidä syöttää chattiin. Kysymys välitetään Groq-palveluun ja hakusanat lähdepalveluihin. Lisätiedot ovat [palvelimen dokumentaatiossa](cloudflare-deployment.md).
-
-## Mahdollinen tarkistettu sisältökokoelma
-
-`server/data/corpus.json` on tyhjä. Jos omaa tarkistettua aineistoa lisätään myöhemmin, sille tarvitaan lähde, käyttöoikeus, versio, nimetty tarkistaja sekä tarkistus- ja vanhenemispäivä. Tämä on eri asia kuin nykyinen julkisten lähteiden hakudemo.
-
-Sisällön tarkistuskäytäntö on avoin jatkoidea [tehtävässä #8](https://github.com/KasperKop/anestesiahelppi/issues/8). Potilastyöhön tähtäävä käyttötarkoitus vaatisi erillisen asiantuntija-arvioinnin ennen käyttöönottoa.
+Oma [lähdekokoelma](../server/data/corpus.json) on tyhjä. Jos joskus lisään siihen aineistoa, haluan pystyä osoittamaan käyttöoikeuden, version, tarkistajan ja tarkistusajankohdan. [Tarkistuskäytäntö on vielä avoin](https://github.com/KasperKop/anestesiahelppi/issues/8). Potilastyöhön tähtäävä käyttö vaatisi erillisen arvioinnin.

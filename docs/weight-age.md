@@ -1,7 +1,5 @@
-# Painoa vastaava ikäteksti
+# Mistä painon alla näkyvä ikä tulee?
 
-Etusivu ja painokortti näyttävät saman painoon sidotun tekstin. Vastaavuudet on kopioitu käyttäjän toimittamasta videosta `ScreenRecording_10-29-2026 08-40-42_1.mp4` (29.10.2026). Kaikki kokonaispainot 3–30 kg näkyvät videossa. Kuukaudet ja vuodet on suomennettu muotoon ”Noin 1 kk” ja ”Noin 1 v”. 3 kg:n teksti on ”Vastasyntynyt”.
+Halusin etusivulle ja painokortille saman lyhyen ikätekstin. Esimerkiksi 10 kg:n kohdalla molemmissa lukee ”Noin 1 v”. [Taulukossa](../src/data/weightAges.ts) on oma teksti jokaiselle kokonaispainolle 3–30 kg.
 
-Video on käyttöliittymän referenssi, ei vahvistettu kasvustandardi tai kliininen lähde. Teksti ei määritä potilaan todellista ikää eikä vaikuta annoksiin, välineisiin tai muihin painokortin tietoihin.
-
-Etusivun painoluvun koko ja keskitys säilyvät. Ikärivin 16 px korkeus otetaan painovalitsimen kahdesta aiemmasta 16 px välistä, jotka pienenevät 8 px:iin. Normaalilla tekstikoolla kokonaiskorkeus ei muutu. Suurennettua tekstiä ei katkaista: saavutettavuusasetukset voivat kasvattaa korkeutta. Painokortissa ikäteksti korvaa aiemman VALITTU PAINO -alaotsikon.
+Poimin vastaavuudet 29.10.2026 käyttöliittymän mallina käyttämästäni näyttötallenteesta ja suomensin kuukausi- ja vuosimerkinnät. Tallenne ei ole vahvistettu kasvustandardi. Teksti ei kerro yksittäisen lapsen ikää, eikä sitä käytetä laskennassa tai välineiden valinnassa.

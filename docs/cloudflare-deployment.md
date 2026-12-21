@@ -1,54 +1,35 @@
-# Cloudflare-palvelin
+# Tutkimushaku Cloudflaressa
 
-Selaindemo julkaistaan GitHub Pagesissa ja chatin palvelin Cloudflare Workersissa. Worker käyttää samoja chat-moduuleja kuin paikallinen Node.js-palvelin. Wrangler pakkaa mahdollisen korpuksen koontiin; Worker ei käynnistä Node HTTP -palvelinta.
+Julkaisen selainversion GitHub Pagesissa. Tutkimushakua varten käytän erillistä Cloudflare Workeria. Se kutsuu samoja hakutoimintoja kuin [paikallinen Node.js-palvelin](chat-development.md). Tämä jako pitää Groq-avaimen palvelimella.
 
-## Nykyinen julkaisu
+## Mitä yhdestä kysymyksestä tallentuu?
 
-- Palvelin: `https://anestesiahelppi-chat.koponenkasperi8.workers.dev`
-- Tilatieto: `GET /health`; kysymykset: `POST /chat`.
-- `CHAT_ENABLED=true` ja `RESEARCH_ENABLED=true` ottavat julkisten lähteiden hakudemon käyttöön.
-- Groq-avain on Cloudflaren salaisuus `GROQ_API_KEY`.
-- Cloudflare Builds seuraa haaraa `feat/cloudflare-chat`, juurihakemistoa `cloudflare`, koontikomentoa `npm ci` ja julkaisukomentoa `npm run deploy`.
-- GitHub Pages seuraa `main`-haaraa. Sen työnkulussa on chatin julkinen osoite oletusarvona.
+[Workerin käyttörajalaskuri](../cloudflare/handler.mjs) tallentaa UTC-päivän, hyväksyttyjen pyyntöjen määrän ja seuraavan sallitun ajan. Kaikki jakavat saman kiintiön. Vuorokaudessa on 50 pyyntöä ja kahden pyynnön välillä vähintään 60 sekuntia. Varattu pyyntö kuluttaa kiintiötä myös silloin, kun myöhempi haku epäonnistuu. Tiedot säilyvät Durable Objectissa (`global-demo-v1`) prosessin uudelleenkäynnistyksen yli.
 
-## Julkaisu komentoriviltä
+Kysymys välitetään Groqille. [Lähdepalvelut](research-demo.md) saavat mallin muodostamat hakusanat. Kysymystä ja vastausta ei tallenneta kiintiölaskuriin. Sovelluksen palvelinkoodi ei kirjaa niitä lokiin, ja Workerin `observability` on asetuksissa pois päältä. Palveluntarjoajien oma käsittely on tästä erillistä. En ole vahvistanut Groq-tilin säilytysasetuksia.
 
-Node.js 24 ja Cloudflare-tili:
+Rajapinta on julkinen. Selainpyynnöissä tarkistetaan alkuperä. Puhelinsovelluksen pyyntö voi tulla ilman `Origin`-otsaketta. Tämä rajaus ei tunnista käyttäjiä.
+
+## Asetukset ja julkaisu
+
+Palvelimen osoite on `https://anestesiahelppi-chat.koponenkasperi8.workers.dev`. Tilatiedot saa pyynnöllä `GET /health` ja kysymys lähetetään pyynnöllä `POST /chat`. Tilatiedoista näkyvät ominaisuuksien kytkimet. Niistä ei vielä selviä, vastaavatko lähdepalvelut.
+
+[Projektin asetuksissa](../cloudflare/wrangler.jsonc) sekä `CHAT_ENABLED` että `RESEARCH_ENABLED` ovat käytössä. Cloudflare Buildsille kirjasin alun perin haaran `feat/cloudflare-chat`, juurihakemiston `cloudflare` ja komennot `npm ci` sekä `npm run deploy`. Seurattava haara määritellään Cloudflaren puolella. GitHubin laatutarkistus tekee pelkän koejulkaisun paikallisesti.
+
+Käytän palvelimen tarkistukseen projektin juuresta seuraavia komentoja.
 
 ```sh
-cd cloudflare
-npm ci
-npx wrangler login
-npm run check
-npm run deploy
+npm ci --prefix cloudflare
+npm run check --prefix cloudflare
+npm run test:runtime --prefix cloudflare
 ```
 
-**Nykyinen asetustiedosto ottaa chatin käyttöön.** Jos julkaiset palvelimen ensin suljettuna, muuta `CHAT_ENABLED=false` ennen julkaisua. Julkaisukomento tulostaa palvelimen osoitteen. Tarkista `/health`-vastauksesta, että tila vastaa asetusta.
+Varsinainen julkaisu on erillinen komento `npm run deploy --prefix cloudflare`. Se edellyttää kirjautumista (`npx wrangler login` Cloudflare-hakemistossa). `GROQ_API_KEY` on Workerin salaisuus, jonka voi asettaa komennolla `npm run secret:groq` samassa hakemistossa. Paikallinen Wrangler käyttää tiedostoa `cloudflare/.dev.vars`.
 
-Avain lisätään Cloudflaren Worker-asetuksissa kohtaan **Variables and Secrets** salaisuutena tai komennolla `npm run secret:groq`. Sitä ei tallenneta `wrangler.jsonc`-tiedostoon, git-repoon tai selainmuuttujiin. Paikalliseen Worker-testiin voi kopioida `.dev.vars.example`-tiedoston `.dev.vars`-tiedostoksi.
+## Jos poistan haun käytöstä
 
-## Chatin sulkeminen
+Asetus `CHAT_ENABLED=false` ja uusi Worker-julkaisu sulkevat haun. Pelkkä `RESEARCH_ENABLED=false` vaihtaa haun omaan, tällä hetkellä tyhjään aineistoon.
 
-Muuta `cloudflare/wrangler.jsonc`-tiedostossa `CHAT_ENABLED` arvoksi `false` ja julkaise uudelleen. `/health` näyttää silloin `chatEnabled: false`. Pelkkä sivun aukiolo ei tämän toteutuksen perusteella käynnistä mallikutsuja: kysymys lähetetään käyttäjän toiminnosta.
+Selaimen osoite tulee [Pages-työnkulusta](../.github/workflows/pages.yml). Siinä on myös oletusarvo, joten GitHub-muuttujan tyhjentäminen yksin ei poista yhteyttä. Mobiiliversiossa osoite määritellään erikseen [koonnissa](../eas.json) ja [päivityksissä](../.github/workflows/quality.yml).
 
-Jos myös selainversion tutkimushaku halutaan poistaa käytöstä, poista Pages-työnkulun chat-osoitteen oletusarvo ja mahdollinen GitHub-muuttuja `EXPO_PUBLIC_CHAT_API_URL`, ja kokoa selainversio uudelleen. Pelkkä GitHub-muuttujan tyhjentäminen ei poista työnkulun oletusarvoa.
-
-`RESEARCH_ENABLED=false` vaihtaa omaan tarkistettuun korpukseen. Se on tällä hetkellä tyhjä, joten tämä asetus ei vastaa julkisten lähteiden hakua. Korpushaku tarvitsee aineiston ja oman [arvioinnin](chat-evaluation.md).
-
-## Käyttörajat ja tietojen käsittely
-
-Yksi Durable Object (`global-demo-v1`) säilyttää koko demon yhteisen käyttörajan: 50 hyväksyttyä pyyntöä UTC-vuorokaudessa, vähintään 60 sekunnin välein. Myös palveluvirheeseen päätyvä varattu pyyntö kuluttaa rajaa. Laskuri ei nollaudu Worker-prosessin uudelleenkäynnistyessä. Tallennettavia tietoja ovat päivämäärä, lukumäärä ja seuraava sallittu aika, eivät kysymykset tai vastaukset.
-
-Rajapinta on julkinen: muutkin käyttäjät voivat kuluttaa kiintiön. CORS rajaa selainalkuperää, mutta ei tunnista käyttäjiä. Natiiviasiakkaille sallitaan puuttuva Origin-otsake. Käyttäjäkohtainen tunnistautuminen olisi erillinen jatkokehitystyö.
-
-Kysymys lähetetään Groq-palveluun ja englanninkieliset hakusanat lähdepalveluihin. Sovelluskoodi ei kirjaa kysymyksiä lokiin, ja Workerin observability on pois käytöstä. Palveluntarjoajien oma käsittely koskee silti liikennettä. Groqin tietojen säilytysasetukset tarkistetaan tilin asetuksista; tässä dokumentaatiossa niiden tilaa ei oleteta vahvistetuksi.
-
-## Varmennus
-
-GitHub Actions tarkistaa palvelintestit, Worker-paketin ja kaksi workerd-ajonaikaista testiä. Julkaistulla chatilla on tehty myös selaintestejä; tulokset ja rajat ovat [lähdehaun kuvauksessa](research-demo.md). Laaja mallin laadun, kuormituksen tai kliinisen sisällön arviointi ei sisälly näihin tarkistuksiin.
-
-Palveluntarjoajan ohjeet:
-
-- [Workersin hinnoittelu](https://developers.cloudflare.com/workers/platform/pricing/)
-- [Durable Objectsin käyttöönotto](https://developers.cloudflare.com/durable-objects/get-started/)
-- [Workerin salaisuudet](https://developers.cloudflare.com/workers/configuration/secrets/)
+[Workersin hinnoittelu](https://developers.cloudflare.com/workers/platform/pricing/) · [Durable Objects](https://developers.cloudflare.com/durable-objects/get-started/) · [Workerin salaisuudet](https://developers.cloudflare.com/workers/configuration/secrets/)

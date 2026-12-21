@@ -1,18 +1,10 @@
-# Cloudflare chat service
+# Tutkimushaun palvelin
 
-Workers Builds settings for the initial deployment:
+Selaindemo ja puhelinsovellus lähettävät kysymykset samaan Cloudflare Workeriin. Valitsin erillisen palvelimen, jotta Groq-avain pysyy palvelimella ja jotta voin rajata koko demon yhteistä käyttöä.
 
-- Repository: `KasperKop/anestesiahelppi`
-- Production branch: `feat/cloudflare-chat`
-- Root directory: `cloudflare`
-- Build command: `npm ci`
-- Deploy command: `npm run deploy`
-- Builds for non-production branches: disabled
+- [worker.mjs](worker.mjs) yhdistää pyynnön käsittelyn ja käyttörajan tallennuksen.
+- [handler.mjs](handler.mjs) tarkistaa pyynnön, varaa paikan kiintiöstä ja valitsee hakutavan.
+- [wrangler.jsonc](wrangler.jsonc) sisältää julkaisuasetukset. Tässä versiossa sekä chat että julkisten lähteiden haku ovat käytössä.
+- [server/research.mjs](../server/research.mjs) ja [server/chat.mjs](../server/chat.mjs) ovat yhteisiä paikallisen Node.js-palvelimen kanssa.
 
-After saving the Git connection and branch settings, a new commit pushed to the production branch triggers a build. Check the branch shown on the new build before troubleshooting its root directory.
-
-The `/health` endpoint must return `{"status":"ok","chatEnabled":false}` for the initial inactive deployment. `Hello world` means the default Worker is still deployed.
-
-Keep `CHAT_ENABLED=false` until the reviewed corpus and live evaluation are ready. Add `GROQ_API_KEY` only as a Worker runtime secret, never as source code or a public frontend variable.
-
-See [deployment instructions](../docs/cloudflare-deployment.md) for activation and verification.
+[Julkaisu, käyttörajat ja tietojen käsittely](../docs/cloudflare-deployment.md) · [Mistä vastaus syntyy?](../docs/research-demo.md)

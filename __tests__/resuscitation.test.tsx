@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import ResuscitationScreen from '../app/resuscitation';
 jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaView: require('react-native').View,
+  SafeAreaView: jest.requireActual('react-native').View,
 }));
 describe('Elvytys', () => {
   it('keeps age-specific instructions separate and resets sources when switching', async () => {

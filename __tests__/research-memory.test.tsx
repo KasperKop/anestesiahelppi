@@ -96,3 +96,18 @@ test('wiki attribution and license persist in a saved card and render as wiki', 
     view.getByRole('button', { name: 'Tekijät ja muutoshistoria ↗' }),
   ).toBeTruthy();
 });
+
+test('personal edits preserve the original research answer and citations after reload', () => {
+  const original = JSON.parse(JSON.stringify(answer));
+  const saved = changeMemory(emptyMemory(), { type: 'save', answer });
+  const personal = { title: 'Oma otsikko', text: 'Oma tulkinta' };
+  const edited = changeMemory(saved, {
+    type: 'editCard',
+    id: saved.cards[0].id,
+    stackId: null,
+    ...personal,
+  });
+  const [card] = decodeMemory(JSON.stringify(edited)).cards;
+  expect(card.custom).toEqual(personal);
+  expect(card.answer).toEqual(original);
+});
