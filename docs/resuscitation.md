@@ -1,30 +1,22 @@
-# Elvytysnäkymä
+# Elvytystiivistelmät
 
-Lisäsin etusivulle Elvytys-painikkeen ja sen taakse kolme suomenkielistä tiivistelmää: vastasyntynyt syntymän yhteydessä, lapset ja aikuiset. Sisältö on kiinteä osa sovellusta, eikä sen avaaminen käytä kielimallia tai API-kiintiötä. Ensimmäinen sivulataus ja ulkoisten lähteiden avaaminen tarvitsevat verkkoyhteyden; tämä ei ole offline-PWA-lupaus.
+Kokosin kolme suomenkielistä näkymää, jotta voisin vertailla saman aiheen jäsentämistä eri ikäryhmille. Valittavana ovat vastasyntynyt syntymän yhteydessä, lapset ja aikuiset. Jokaisella ryhmällä on oma sisältönsä. Ryhmän vaihtuessa näkymä palaa alkuun ja lähdealue sulkeutuu.
 
-Kyseessä on portfolio- ja oppimisprototyyppi, ei kliinisesti validoitu ohje. Suomennos ei ole ERC:n hyväksymä. Annoksia ei lasketa painovalitsimesta. Välilehteä vaihdettaessa näkymä palaa alkuun ja lähdealue sulkeutuu.
+[Tekstit](../src/resuscitation/guides.json) sisältyvät sovellukseen. Etusivun paino ei muuta niitä, eikä näkymän avaaminen käynnistä kielimallia. Ulkoiset lähdelinkit tarvitsevat verkkoyhteyden.
 
-## Lähteet ja rajaus
+## Mihin teksti perustuu?
 
-Sisältö verrattu 10.10.2026 käyttäjän toimittamiin ERC Guidelines 2025 -taskukortteihin (Paediatric Advanced Life Support, Adult Advanced Life Support ja Neonatal Life Support) sekä täydentäviin alkuperäisohjeisiin:
+Pohjana olivat ERC Guidelines 2025 -taskukortit (Paediatric Advanced Life Support, Adult Advanced Life Support ja Neonatal Life Support). Projektin muistiinpanojen mukaan sisältöä verrattiin 10.10.2026 myös seuraaviin alkuperäisaineistoihin.
 
 - [Lasten hoitoelvytys](https://www.erc.edu/media/03xnpjmj/gl2025-09-pls-e.pdf)
 - [Vastasyntyneen elvytys](https://www.erc.edu/media/rgrn0faa/gl2025-08-nls-e.pdf)
 - [Aikuisen hoitoelvytys](https://www.erc.edu/umbraco/api/download-page/download/d01b6e5a-0de7-4b07-913a-58445e8630fc)
 - [Alkuperäiset taskukaaviot ja käyttöehdot](https://www.erc.edu/download-centre)
 
-Tiivistelmät eivät sisällä kaikkia erityistilanteita, poikkeuksia tai toimenpidetekniikoita. Vastasyntyneen näkymä ei koske kaikkia alle kuukauden ikäisen elvytystilanteita, vaan syntymän aikaista siirtymävaihetta. Lasten adrenaliinin ensimmäinen annos defibrilloitavassa rytmissä on täsmennetty täydestä ohjeesta 3. iskun jälkeiseksi (taskukortissa noin 4 minuutin kohdalla). Vastasyntyneen painelua edeltävä tehokas ventilaatio ja sykkeen nousutrendi on täsmennetty täydestä ohjeesta.
+Muokkasin näkymää marraskuussa 2026 puhelimella vieritettäväksi. Lyhensin tekstiä ja jätin osan alkuperäisten kaavioiden yksityiskohdista pois. Tiivistelmät eivät kata kaikkia erityistilanteita tai poikkeuksia. Alkuperäisohjeen päivitys ei muuta sovellusta automaattisesti.
 
-© European Resuscitation Council. ERC sallii aineistojen maksuttoman opetuskäytön; kaupallinen käyttö tarvitsee erillisen sopimuksen. Tässä on itsenäisesti jäsennelty, lähteistetty oppimistiivistelmä. ERC:n logoja tai alkuperäisiä PDF-tiedostoja ei julkaista uudelleen repossa eikä ERC:n hyväksyntää väitetä. Ennen mahdollista kliinistä tai kaupallista jatkokäyttöä tarvitaan sisällön ja käyttöoikeuksien erillinen arviointi.
+Alkuperäisaineisto © European Resuscitation Council. Suomenkielinen tiivistelmä on oma jäsentelyni, eikä ERC ole hyväksynyt käännöstä. Projektissa ei jaeta alkuperäisiä PDF-tiedostoja tai ERC:n logoja. Mahdollisessa jatkokäytössä sisältö ja käyttöoikeudet on arvioitava erikseen.
 
-## Tarkistukset
+## Mitä testit kertovat?
 
-Automaattitestit tarkistavat ikäryhmien vaihdon, sisältöjen erottumisen, lähteiden sulkeutumisen, oikean lähdelinkin avaamisen ja paluun etusivulle. Tyypitys ja web-vienti tarkistetaan lisäksi. Nämä ovat ohjelmistotestejä, eivät kliininen validointi. Alkuperäisohjeiden päivittyminen ei päivitä sovelluksen tekstiä automaattisesti.
-
-## Näkymän uudistus 1.11.2026
-
-Hyväksytyn esikatselun mukainen vieritettävä näkymä, ei kiinteää yläpalkkia tai pikanavigaatiota. Ohjeet ovat src/resuscitation/guides.json-tiedostossa. Lasten annokset ovat haarojen sisällä, ROSC-linkki oikean haaran alla. Ventilaatiotiheydet ja palautuvat syyt näkyvät ruudukoissa. Aikuisen ja vastasyntyneen ohjerivit säilytettiin.
-
-Käyttäjän hyväksymät sisältömuutokset: lasten adrenaliinin ajoitus esitetään kaavion minuuttimuodossa; 120–200 J -lisätieto ja TT/SGA-lyhenne poistettiin näkyvästä ohjeesta; ROSC-verenpaineteksti yleistettiin muotoon ”Ylläpidä iänmukainen systolinen ja keskiverenpaine.” Lopettamisen laatikko jätettiin pois. Tämä on valikoitu portfolio-ohje, ei täydellinen ERC-kaavion toisinto. Energian noston nykyinen ”yli 5 iskua” sekä tunnistamisen hengitystukiehto säilytettiin.
-
-HTML-esikatselun v2 asettelu testattiin 320–430 px ja 150 % tekstillä. Viimeisen mallin ja varsinaisen sovelluksen visuaalinen selaintarkistus estyi ympäristön käyttörajoitukseen. Fyysistä iPhone-validointia ei tehty.
+[Käyttöliittymätestit](../__tests__/resuscitation.test.tsx) tarkistavat muun muassa ikäryhmän vaihtumisen, lähteiden sulkeutumisen ja linkkien avaamisen. Niiden perusteella ei voi arvioida hoito-ohjeiden oikeellisuutta. [Demon rajat](clinical-safety.md)

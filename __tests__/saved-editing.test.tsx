@@ -38,6 +38,13 @@ beforeEach(() => {
       stored = decodeMemory(JSON.stringify(next));
     });
 });
+function renderSaved() {
+  return render(
+    <MemoryProvider>
+      <SavedScreen />
+    </MemoryProvider>,
+  );
+}
 async function openFirst() {
   await fireEvent.press(
     await screen.findByRole('button', { name: 'Omat muistiinpanot (2)' }),
@@ -50,11 +57,7 @@ async function openFirst() {
 }
 it('edits the same note, preserves identity and order, and reloads the replacement', async () => {
   const before = stored.cards[0];
-  const view = await render(
-    <MemoryProvider>
-      <SavedScreen />
-    </MemoryProvider>,
-  );
+  const view = await renderSaved();
   await openFirst();
 
   await fireEvent.press(
@@ -93,11 +96,7 @@ it('edits the same note, preserves identity and order, and reloads the replaceme
     screen.getByRole('button', { name: 'Siirrä ylemmäs' }),
   ).not.toBeDisabled();
   await view.unmount();
-  await render(
-    <MemoryProvider>
-      <SavedScreen />
-    </MemoryProvider>,
-  );
+  await renderSaved();
   await fireEvent.press(
     await screen.findByRole('button', { name: 'Omat muistiinpanot (2)' }),
   );
@@ -107,11 +106,7 @@ it('edits the same note, preserves identity and order, and reloads the replaceme
 });
 it('cancel leaves the note untouched; empty input and failed writes do not overwrite it', async () => {
   const original = JSON.stringify(stored);
-  await render(
-    <MemoryProvider>
-      <SavedScreen />
-    </MemoryProvider>,
-  );
+  await renderSaved();
   await openFirst();
   await fireEvent.press(
     screen.getByRole('button', { name: 'Muokkaa korttia' }),
@@ -173,11 +168,7 @@ it('rejects attempts to edit research answers or missing notes', () => {
 });
 
 it('keeps the measured shelf mounted when returning from a stack', async () => {
-  await render(
-    <MemoryProvider>
-      <SavedScreen />
-    </MemoryProvider>,
-  );
+  await renderSaved();
   const cover = { name: 'Omat muistiinpanot (2)' };
   const initial = await screen.findByRole('button', cover);
   await fireEvent.press(initial);

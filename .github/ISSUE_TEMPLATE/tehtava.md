@@ -1,12 +1,12 @@
 ---
 name: Tehtävä tai idea
-about: Pieni parannus, korjaus tai jatkoidea
+about: Havainto, korjausehdotus tai jatkoidea
 ---
 
-## Mitä haluaisin muuttaa?
+## Mitä huomasin?
 
-Kuvaa tarve tai havaittu ongelma.
+## Miksi se on tärkeää?
 
-## Milloin tämä on valmis?
+## Mistä tiedän, että muutos toimii?
 
-Kirjoita muutama konkreettinen asia, jonka voi kokeilla.
+<!-- Esimerkeissä ja kuvissa käytän vain keksittyjä tietoja. -->

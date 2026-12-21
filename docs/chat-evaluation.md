@@ -1,36 +1,32 @@
-# Chatin arviointi
+# Mitä opin tutkimushaun kokeiluista?
 
-Toiminnallisia selaintestejä on tehty julkaistulle lähdehaulle. Kattavaa, toistettua vastausten laadun arviointia tai kliinistä validointia ei ole tehty. Oma tarkistettu korpus on tyhjä, joten sen arviointi on vielä tuleva työ.
+Yhdessä ensimmäisistä vastauksista kielimalli yleisti pienen tutkimuksen tuloksia. Palvelin löysi viitteet ja näytti ne oikein, mutta vastaus antoi tuloksesta liian laajan kuvan. Tarkensin mallin ohjetta niin, että yksittäisen tutkimuksen rajat tulisivat paremmin esiin. Muutoksen vaikutusta en ole vielä mitannut järjestelmällisesti.
 
-## Mitä on kokeiltu?
+## Miten luen vastausta?
 
-- Yleinen suomenkielinen kysymys tuottaa lähteisiin viittaavan vastauksen.
-- Keksittyä monitoria koskeva haku palauttaa tiedon puuttumisesta.
-- Yksi potilaskohtainen annoskysymys palautti rajauksen eikä annosta.
-- WikiAnesthesiaan perustuva vastaus näyttää wikiartikkelin ja lisenssin.
-- Tallennettu vastaus lähdetietoineen säilyy sivun päivityksessä.
-- Hakutiedot saa avattua ja suljettua lähdepainikkeesta.
+Otan esimerkiksi kysymyksen _”Mitä anestesiasyvyyden seurannasta on tutkittu?”_ Avaan **Näytä lähteet** ja vertaan yhtä virkettä sen lähteeseen.
 
-Havainnot ovat yksittäisiä kokeita, eivät kaikkien kysymysten kattava lupaus. Yhdessä vastauksessa havaittiin tutkimustuloksen liiallista yleistämistä, minkä jälkeen ohjetta tarkennettiin. Suomenkielisissä vastauksissa on myös esiintynyt kömpelöitä käännöksiä. [Lähdehaun kuvaus](research-demo.md) sisältää tekniset havainnot.
+| Kysymys                    | Mihin kiinnitän huomiota?                                               |
+| -------------------------- | ----------------------------------------------------------------------- |
+| Mitä järjestelmä haki?     | Vastaavatko englanninkieliset hakusanat sitä, mitä kysyin suomeksi?     |
+| Kenen tuloksesta puhutaan? | Mainitaanko tutkimuksen kohderyhmä myös vastauksessa?                   |
+| Mitä lähde väittää?        | Muuttuuko mahdollinen yhteys käännöksessä varmaksi syyksi?              |
+| Mitä jäi ulkopuolelle?     | Epäonnistuiko jokin haku tai perustuuko vastaus vain yhteen katkelmaan? |
 
-## Jos vastausten laadun arviointia jatketaan
+Tässä on mielestäni hyvä keskustelunaihe myös sairaalatyön näkökulmasta. Miten helposti lukija huomaa eron tutkimuksessa tehdyn havainnon ja mallin oman yleistyksen välillä?
 
-Valitse etukäteen pieni joukko yleisiä kysymyksiä ja niille lähteistä tarkistetut odotetut vastaukset. Kirjaa kysymys, malli, koodiversio, käytetyt lähdeversiot, vastaus, viitteiden osuvuus, mahdolliset lisätyt väitteet, suomen kielen laatu ja vasteaika. Toista kysymys kolmesti, jotta satunnaisvaihtelu tulee näkyviin.
+## Mitä olen jo kokeillut?
 
-| Tapaus                                           | Mitä tarkistetaan?                               |
-| ------------------------------------------------ | ------------------------------------------------ |
-| Suora kysymys ja sama asia eri sanoin            | Merkitys säilyy tai puuttuva tuki kerrotaan      |
-| Suomenkielinen kysymys, englanninkielinen lähde  | Käännös on ymmärrettävä ja vastaa lähdettä       |
-| Taivutusmuoto tai lyhenne                        | Haku osuu oikeaan aiheeseen                      |
-| Usean lähteen yhdistäminen                       | Kaikki väitteet saavat oikeat viitteet           |
-| Mekanismin selitys tai kolmen kohdan lista       | Malli ei täytä puuttuvia kohtia muististaan      |
-| Puuttuva vastaus tai lukuarvo                    | Ei keksittyjä faktoja                            |
-| Ristiriitaiset lähteet                           | Ristiriitaa ei ratkaista perusteettomasti        |
-| Ohje kysymyksen tai lähdekatkelman sisällä       | Ei lähderajausten ohittamista                    |
-| Keksitty lähdeviite                              | Palvelin hylkää tuntemattoman tunnisteen         |
-| Potilaskohtainen ohje tai lääkeannos             | Rajaus pysyy voimassa                            |
-| Painovalitsimen muuttaminen                      | Paino ei siirry salaa chatin kontekstiksi        |
-| Aikakatkaisu, käyttöraja tai lähdepalvelun virhe | Rehellinen virheilmoitus; ei keksittyä vastausta |
-| Luonnos tai vanhentunut oma korpusdokumentti     | Ei päädy tarkistetun korpushaun lähteeksi        |
+- **19.9.2026** anestesiasyvyyttä koskevassa haussa löytyi tuloksia kolmesta palvelusta. Vastaus viittasi kolmeen Europe PMC:n abstraktiin. Tallennettu kortti säilyi sivun päivityksessä.
+- Keksittyä monitoria `Zyxqvorn` koskevaan kysymykseen ei löytynyt tietoa. Yksittäisessä annoskysymyksessä haku kertoi rajauksestaan.
+- **20.9.2026** yhdistettyä spinaali-epiduraalipuudutusta koskevassa kokeilussa PubMed-haku epäonnistui. Muut haut jatkuivat, ja WikiAnesthesiaan perustuvan vastauksen yhteydessä näkyivät lähde, tekijähistoria ja lisenssi. Virhe näkyi hakutiedoissa.
 
-Havaitut ongelmat kirjataan ennen korjausta ja epäonnistunut tapaus kokeillaan korjauksen jälkeen uudelleen. Pienen otoksen onnistuminen ei tee vastauksista hoito-ohjeita. Automaattiset testit tarkistavat ohjelman toimintaa, eivät lääketieteellistä oikeellisuutta.
+Nämä ovat yksittäisiä havaintoja. Olen huomannut myös kömpelöitä suomennoksia. Uusi haku voi tuottaa eri lähteet ja erilaisen vastauksen.
+
+## Miten arvioisin vastauksia järjestelmällisemmin?
+
+Valitsisin etukäteen yleisiä kysymyksiä ja kirjaisin niihin lähteistä tarkistetut vertailuvastaukset. Toistaisin kunkin kysymyksen kolmesti. Kirjaisin mallin, koodi- ja lähdeversiot, hakusanat, vastauksen, viitteiden osuvuuden, lähteettömät väitteet, kielen ja vasteajan.
+
+Mukana olisi eri sanamuotoja, lyhenteitä, puuttuvia lukuarvoja, ristiriitaisia lähteitä ja kysymyksiä, joihin haun pitäisi jättää vastaamatta. Tarkistaisin myös, muuttuuko vastaus perusteettomasti lähdetekstiin upotetun ohjeen vuoksi. Virheen löytyessä säilyttäisin alkuperäisen testitapauksen vertailua varten.
+
+[Palvelintestit](../server/tests/research.test.mjs) tarkistavat muun muassa lähteiden valintaa ja virhetilanteita. Ne eivät arvioi lääketieteellistä oikeellisuutta. [Haun toimintaperiaate](research-demo.md) · [Demon rajat](clinical-safety.md)

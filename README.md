@@ -1,77 +1,60 @@
 # Anestesiahelppi
 
-Ensimmäinen harrastus- ja portfolioprojektini: anestesiahoitotyön aiheista syntynyt mobiilikäyttöön suunniteltu sovellus. Olen anestesiahoitaja, ja halusin kokeilla, miten työstä tuttuja tiedonhakuun ja käyttöliittymiin liittyviä ideoita voisi toteuttaa itse suunnitellussa sovelluksessa.
+Olen anestesiahoitaja, ja tämä on ensimmäinen oma sovellusprojektini. Aloitin ajatuksesta tehdä puhelimeen muistilista. Matkan varrella minua alkoi kiinnostaa erityisesti se, miten samassa näkymässä voisi erottaa toisistaan oman muistiinpanon, laskelman ja tekoälyn kirjoittaman vastauksen.
 
-**[Kokeile selaindemoa](https://kasperkop.github.io/anestesiahelppi/)** · [Kehityksen tilanne](docs/roadmap.md) · [Paikallinen käynnistys](docs/development.md)
+**[Avaa selaindemo](https://kasperkop.github.io/anestesiahelppi/)** · [Miten tutkimushaku toimii?](docs/research-demo.md) · [Mitä olen kokeillut?](docs/roadmap.md)
 
-<img src="docs/images/etusivu.jpeg" width="300" alt="Anestesiahelpin etusivu puhelimella: painovalitsin, tutkimushaku ja neljän kohdan alapalkki." />
+> Anestesiahelppi on oppimis- ja portfolioprojekti. Sisältöä ja laskentaa ei ole validoitu potilastyöhön. Demossa käytetään vain keksittyjä esimerkkejä. **Älä syötä potilastietoja.**
 
-> Sovellus on oppimisprojekti, ei potilastyöhön tarkoitettu työkalu. Painokorttien sisältöä ja tekoälyn vastauksia ei ole validoitu kliiniseen käyttöön. Älä syötä potilastietoja.
+## Missä tekoäly on mukana?
 
-## Mitä sovelluksella voi tehdä?
+Käytän tekoälyä kahdella tavalla. **Projektia tehdessäni** olen käyttänyt ChatGPT:tä ja Codexia ideoiden vertailuun, ohjelmointiin ja testaamiseen. Olen itse valinnut, millaisia tilanteita haluan kokeilla, testannut sovellusta puhelimella ja päättänyt, mitkä muutokset otan mukaan.
 
-- **Painokortti:** valitse paino (3–30 kg) ja avaa kortti. Lääkeryhmiin pääsee suoraan sivun yläosan linkeistä. Asetuksissa voit muuttaa anestesialääkkeiden painokohtaisia annoksia ja palauttaa oletukset.
-- **Laimennuslaskuri:** syötä kuiva-aineen tai liuoksen tiedot, lisää tarvittaessa laimennusvaihe ja tallenna laskelma Laimennukset-pinoon.
-- **Tutkimushaku ja omat pinot:** kysy lähteistä, tarkista viitteet ja tallenna vastaus. Voit myös kirjoittaa oman muistiinpanon ja järjestää kortit pinoihin.
-- **Elvytys ja hätätilanteet:** selaa kolmen ikäryhmän elvytystiivistelmiä ja 12 hätätilannekorttia.
+**Sovelluksessa** kielimallia käyttää tutkimushaku. Se muodostaa kysymyksestä englanninkieliset hakusanat ja kirjoittaa haetuista katkelmista suomenkielisen tiivistelmän. Palvelin kokoaa viitteet hakutuloksista. **Näytä lähteet** avaa myös hakusanat ja tiedot siitä, mitkä haut onnistuivat.
 
-## Mobiiliversion kehitys on alkanut
+Yhdessä kokeilussa malli yleisti pienen tutkimuksen tuloksia liian pitkälle. Viite oli olemassa, mutta johtopäätös oli lähdettä laajempi. Siksi minusta kiinnostavin kohta demossa on verrata vastausta siihen katkelmaan, johon se perustuu. [Lisää kokeiluista ja niiden rajoista](docs/chat-evaluation.md)
 
-Selainversion rinnalla olen aloittanut iOS- ja Android-sovelluksen kehittämisen. Käytän kaikilla kolmella alustalla samaa Expo- ja React Native -projektia. Ensimmäisissä iPhone-testeissä kokeilin Expo Golla erityisesti tekstin luettavuutta, näppäimistön toimintaa ja pyyhkäisyä näkymästä toiseen.
+## Miltä sovellus näyttää?
 
-Voit kokeilla samaa navigointia puhelimen selaimessa. Pyyhkäise etusivulta vasemmalle avataksesi laskurin tai oikealle päästäksesi omiin pinoihin. Laskurista pääset takaisin etusivulle pyyhkäisemällä oikealle. Alapalkin painikkeet toimivat edelleen.
+<img src="docs/images/etusivu.jpeg" width="285" alt="Anestesiahelpin etusivu puhelimen kokoisessa selainikkunassa. Painovalitsimen alta voi avata tutkimushaun tai kirjoittaa oman muistiinpanon." />
 
-Siirryin Expo Go -testauksen jälkeen [asennettavien testiversioiden valmisteluun](docs/mobile-preview.md). Androidille teen APK-paketin ja iPhonella jatkan toistaiseksi Expo Golla. Androidin laitetestaus on vielä edessä. Sovellusta ei ole julkaistu App Storessa tai Google Playssa. Selaimen ja puhelinsovelluksen paikalliset tallennukset ovat erillisiä.
+| Näkymä                                                                       | Mistä tieto tulee?                                                                  |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Painokortti](docs/dose-settings.md)                                         | Valittu paino (3–30 kg), sovelluksen taulukot ja laskusäännöt sekä omat asetukset.  |
+| [Laimennuslaskuri](docs/user-journeys.md)                                    | Syötetyt arvot ja laskentakoodi. Laskennan vaiheet saa näkyviin tuloksen alta.      |
+| [Omat pinot](docs/saved-cards.md)                                            | Omat tekstit, tallennetut laskelmat ja kopiot tutkimushaun vastauksista lähteineen. |
+| [Elvytys](docs/resuscitation.md) ja [hätätilanteet](docs/emergency-cards.md) | Sovellukseen kootut tiivistelmät kolmelle ikäryhmälle ja 12 hätätilanteeseen.       |
 
-## Kokeile näin
+Painovalinta, laskelmat ja omat muistiinpanot eivät siirry automaattisesti tutkimushakuun. Haku lähettää kirjoitetun kysymyksen palvelimelle ja edelleen Groqille. Hakusanat välitetään lähdepalveluihin. [Tietojen käsittely ja sisällön rajat](docs/clinical-safety.md)
 
-1. Valitse etusivulla paino ja paina **Näytä painokortti**.
-2. Avaa alapalkista **Laskuri** ja kokeile laimennuksen laskemista omilla esimerkkiarvoilla.
-3. Palaa etusivulle, valitse **Luo muistiinpano** ja tallenna teksti. Avaa kortti suoraan tallennuskuittauksesta tai etsi se kohdasta **Omat pinot**.
-4. Avaa pino ja kokeile kortti- ja listanäkymää. Sovellus muistaa valinnan tällä laitteella.
+## Esimerkki tutkimushausta
 
-Demon yhteinen käyttöraja on 50 pyyntöä vuorokaudessa ja vähintään minuutti pyyntöjen välillä. Tutkimushaku tarvitsee toimivan yhteyden chat-palveluun. Kortit tallentuvat paikallisesti: selaintietojen poistaminen poistaa myös kortit.
+Yksi esimerkkikysymys on _”Mitä anestesiasyvyyden seurannasta on tutkittu?”_ Vastauksesta voi valita yhden väitteen ja verrata sen sanamuotoa alkuperäiseen tutkimustiivistelmään. Keitä tutkimuksessa oli mukana? Käykö sama rajaus ilmi suomenkielisestä vastauksesta?
 
-## Miksi tein tämän?
+Demon tutkimushaulla on **kaikille yhteinen käyttöraja**. Pyyntöjen väli on vähintään minuutti ja vuorokauteen mahtuu 50 pyyntöä. Ryhmässä yhden yhteisen haun voi näyttää kaikille samalta näytöltä. Muita näkymiä voi kokeilla kiintiöstä riippumatta.
 
-Halusin kokeilla, miten anestesiahoitajan työstä lähtenyt idea muuttuu toimivaksi sovellukseksi. Suunnittelin käyttötapaukset ja ulkoasun, kokeilin eri ratkaisuja ja muokkasin kokonaisuutta sen perusteella, mikä tuntui käytössä selkeältä. Toteutuksessa olen käyttänyt apuna ChatGPT:tä ja Codexia.
+## Miten olen rakentanut tämän?
 
-Tämä on ensimmäinen tällainen projektini, joten opettelen samalla GitHubin käyttöä ja sovelluskehityksen eri vaiheita. Olen pitänyt kehitysvaiheet ja korjaukset näkyvillä issueissa ja pull requesteissa, jotta projektin etenemistä voi seurata.
+Selain, iOS ja Android käyttävät samaa Expo- ja React Native -projektia. Kirjoitan käyttöliittymää TypeScriptillä. Olen testannut iPhonella Expo Gossa esimerkiksi pyyhkäisyä ja näppäimistön toimintaa. Androidille olen tehnyt erillisen asennuspaketin. Sovellusta ei ole julkaistu sovelluskaupoissa.
 
-## Tekniikka
+| Jos kiinnostaa…                               | Koodissa lähtisin tästä                                                                                                                                   |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mitä tutkimushaku lähettää?                   | [Kysymyksen lähetys](src/chat/client.ts) → [haku ja lähteiden valinta](server/research.mjs) → [tiivistys ja viitetunnisteiden tarkistus](server/chat.mjs) |
+| Miten painokortti muodostuu?                  | [Painokohtaiset tiedot](src/data/weightCards.ts) ja [omat asetukset](src/settings/model.ts)                                                               |
+| Miten laskenta ja näyttö liittyvät toisiinsa? | [Laskenta](src/dilution/math.js), [tulosten muotoilu](src/dilution/model.ts) ja [laskurin näkymä](<app/(tabs)/calculator.tsx>)                            |
+| Mitä sydämen painaminen tallentaa?            | [Korttien ja pinojen tietomalli](src/memory/model.ts) ja [tallennuksen testit](__tests__/memory.test.ts)                                                  |
 
-| Osa            | Toteutus                                                                |
-| -------------- | ----------------------------------------------------------------------- |
-| Käyttöliittymä | Expo, React Native, TypeScript ja Expo Router                           |
-| Selaindemo     | GitHub Pages                                                            |
-| Chat-palvelin  | Cloudflare Workers; paikalliseen kehitykseen myös Node.js-palvelin      |
-| Kielimalli     | Groq, `openai/gpt-oss-120b`                                             |
-| Tallennus      | Selaimessa localStorage, natiivisovelluksen toteutuksessa Expo SQLite   |
-| Tarkistukset   | TypeScript, ESLint, Prettier, Jest ja palvelintestit GitHub Actionsissa |
-
-Toteutus suosii ilmaisia palvelutasoja. API-avain on palvelimella, eikä sitä sisällytetä sovellukseen tai repoon.
-
-## Käynnistys omalla koneella
-
-Node.js 24:
+Käynnistän selainversion paikallisesti Node.js 24:llä projektin juuresta.
 
 ```sh
 npm ci
 npm run web
 ```
 
-Sovelluksen voi käynnistää ilman chat-palvelua. Tutkimushaku tarvitsee `EXPO_PUBLIC_CHAT_API_URL`-asetuksen. Lähdehaun asetukset löytyvät [chatin kehitysohjeesta](docs/chat-development.md).
+Tutkimushaku tarvitsee erikseen [palvelimen osoitteen](docs/chat-development.md). Muut näkymät toimivat ilman chat-palvelua. Tallennukset ovat selain- tai sovelluskohtaisia. Selaindatan tyhjennys voi poistaa omat kortit.
 
-## Lisätietoa
+[Kehitys ja testit](docs/development.md) · [Mobiiliversiot](docs/mobile-preview.md) · [Ulkoasu](docs/ui-guidelines.md) · [Cloudflare](docs/cloudflare-deployment.md)
 
-| Aihe                 | Ohjeet                                                                                                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Projektin eteneminen | [Tehdyt ominaisuudet ja jatkoideat](docs/roadmap.md)                                                                                                              |
-| Sovelluksen käyttö   | [Käyttöpolut](docs/user-journeys.md) · [Ulkoasun periaatteet](docs/ui-guidelines.md)                                                                              |
-| Kortit ja asetukset  | [Elvytys](docs/resuscitation.md) · [Hätätilanteet](docs/emergency-cards.md) · [Annosasetukset](docs/dose-settings.md) · [Tallennetut kortit](docs/saved-cards.md) |
-| Kehittäminen         | [Käynnistys ja tarkistukset](docs/development.md) · [Chatin asetukset](docs/chat-development.md) · [Cloudflare](docs/cloudflare-deployment.md)                    |
-| Lähteet ja rajat     | [Chatin toiminta](docs/research-demo.md) · [Vastausten arviointi](docs/chat-evaluation.md) · [Sisällön rajat](docs/clinical-safety.md)                            |
+## Lähteet ja käyttöoikeudet
 
-## Lisenssit
-
-Projektin omalle koodille ei ole vielä valittu avointa lisenssiä. Ulkopuolisilla lähdeteksteillä on omat käyttöehtonsa. WikiAnesthesiaan perustuvien tekstien CC BY-SA 4.0 -merkinnät ja tekijätiedot ovat vastauksen lähdetiedoissa. Tämä lisenssi ei koske koko sovelluksen koodia.
+En ole vielä valinnut omalle koodilleni avoimen lähdekoodin lisenssiä. Ulkopuolisten aineistojen käyttöehdot ovat erillisiä. WikiAnesthesiaan perustuvien tekstien yhteydessä näkyvät tekijätiedot ja CC BY-SA 4.0 -merkintä. [Lähdekohtaiset tiedot](docs/research-demo.md)

@@ -1,24 +1,32 @@
-# Mobiilisovelluksen testiversiot
+# Selaimesta asennettavaan sovellukseen
 
-Käytän samaa lähdekoodia selaimessa, iOS:llä ja Androidilla. Expo Go sopii kehityksen aikaiseen testaukseen. Erikseen asennettu testiversio käynnistyy ilman kehityspalvelinta. Tutkimushaku tarvitsee verkkoyhteyden.
+Halusin kokeilla samaa käyttöliittymää ensin omalla puhelimellani ja vasta sen jälkeen erillisenä sovelluksena. Näin pystyin muuttamaan pyyhkäisyä ja kokeilemaan näppäimistöä jo ennen ensimmäisen asennuspaketin tekemistä.
 
-## Android
+| Versio  | Mitä olen kokeillut?                                                                                                                         |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Selain  | GitHub Pages julkaisee selaindemon. Puhelimella sitä voi kokeilla ilman asennusta.                                                           |
+| iOS     | Olen testannut sovellusta iPhonella Expo Gossa. Oma allekirjoitettu iPhone-versio on vielä tekemättä.                                        |
+| Android | Ensimmäinen APK valmistui EAS Buildissa. Tarkistin paketin saatavuuden ja päivityksen yhteensopivuuden. Fyysinen laitetesti on vielä edessä. |
 
-1. Asenna riippuvuudet komennolla `npm ci` ja kirjaudu oikealle Expo-tilille komennolla `npx eas-cli@28.5.0 login`.
-2. Tarkista projekti komennolla `npx eas-cli@28.5.0 project:info`. Sen pitää olla `@koponnes-team/anestesiahelppi`.
-3. Luo asennettava APK komennolla `npx eas-cli@28.5.0 build --profile preview --platform android`. Jaa asennuslinkki vain testaajille.
-4. Avaa linkki Android-puhelimella ja asenna sovellus. Tarkista, että sovellus käynnistyy myös lentotilassa ja että testimuistiinpano, omat lääkkeet ja asetukset säilyvät uudelleenkäynnistyksessä.
+## Miten päivitys kulkee puhelimeen?
 
-## iPhone
+[GitHub Actions](../.github/workflows/quality.yml) julkaisee `main`-haaran muutokset EAS Updaten `preview`-kanavalle laatutarkistusten jälkeen. Yhteys käyttää GitHubin `EXPO_TOKEN`-salaisuutta. Jos se puuttuu, mobiilivaihe ohitetaan. Pelkkä vihreä tarkistusmerkki ei siis vielä kerro, että päivitys on julkaistu.
 
-Jatkan Expo Golla, kunnes käytössä on Apple Developer Program -jäsenyys. Sen jälkeen rekisteröin testipuhelimen komennolla `npx eas-cli@28.5.0 device:create` ja teen sille allekirjoitetun version komennolla `npx eas-cli@28.5.0 build --profile preview --platform ios`. Uusi testilaite pitää sisällyttää allekirjoitusprofiiliin.
+Ensimmäisessä [onnistuneessa testissä](https://github.com/KasperKop/anestesiahelppi/actions/runs/50770404588) tarkistin myös, että palvelin tarjosi Android-paketin tunnisteella oikeaa päivitystä. Samassa ajossa syntyi iOS-päivitys. Expo Go käyttää kehityspalvelinta, joten iOS-päivityksen julkaisu ei vielä osoita, että se olisi asentunut puhelimeen.
 
-## Päivitykset
+Käytän [Expo Fingerprintiä](../app.json) yhteensopivuuden tunnistamiseen. Kun natiiviosat muuttuvat ja tunniste vaihtuu, tarvitsen uuden asennuspaketin. Samalla tunnuksella ja allekirjoituksella tehtyä versiota voin kokeilla vanhan asennuksen päälle. Sovelluksen poistaminen voi hävittää paikalliset kortit.
 
-GitHub Pages julkaisee edelleen selainversion. Kun GitHubin Actions-salaisuus `EXPO_TOKEN` on määritetty, main-haaran onnistuneet laatutarkistukset käynnistävät EAS Update -päivityksen kanavalle `preview`. Ilman salaisuutta mobiilipäivitys ohitetaan ja syy näkyy työn yhteenvedossa. Tunnusta ei tallenneta lähdekoodiin.
+## Millä tein testiversion?
 
-Sovellus tarkistaa päivityksiä käynnistyessään. Anna latauksen valmistua ja käynnistä sovellus uudelleen. Tarkista, että muutokset näkyvät ja paikalliset tiedot säilyvät. Expo Go ei seuraa tätä kanavaa.
+[Koontiasetuksissa](../eas.json) on sisäiseen testaukseen tarkoitettu `preview`-profiili. Käytin Android-pakettiin seuraavia komentoja projektin juuressa.
 
-Käytän yhteensopivuuden tarkistamiseen Expo Fingerprintiä. Jos natiiviriippuvuudet tai alustan asetukset muuttuvat ja tunniste vaihtuu, tee uusi asennuspaketti. Käytä samaa sovellustunnusta ja allekirjoitusta kuin edellisessä asennuksessa. Vältä sovelluksen poistamista, koska siinä voi menettää paikalliset muistiinpanot.
+```sh
+npm ci
+npx eas-cli@28.5.0 login
+npx eas-cli@28.5.0 project:info
+npx eas-cli@28.5.0 build --profile preview --platform android
+```
 
-Selain, Expo Go ja erillinen sovellus eivät jaa paikallisia tietoja. Käytä testitietoja. Portfolio-prototyyppi ei ole kliiniseen käyttöön.
+iPhonen erillistä testiversiota varten tarvitsen tässä jakelutavassa Apple Developer Program -jäsenyyden, rekisteröidyn testilaitteen (`device:create`) ja iOS-koonnin (`build --profile preview --platform ios`).
+
+Seuraavassa Android-kokeilussa minua kiinnostaa, säilyvätkö testimuistiinpano, omat lääkkeet ja asetukset uudelleenkäynnistyksen ja päivityksen yli. Kokeilen myös käynnistystä lentotilassa. Tutkimushaku tarvitsee verkkoyhteyden. Selain, Expo Go ja erillinen sovellus eivät jaa paikallisia tietoja.

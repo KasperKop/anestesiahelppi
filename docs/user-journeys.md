@@ -1,56 +1,25 @@
-# Käyttöpolut
+# Neljä tapaa tutustua demoon
 
-Nämä polut kuvaavat nykyistä portfoliodemoa. Niissä ei käytetä potilastietoja.
+Puhelimessa pääsen etusivulta pyyhkäisemällä vasemmalle laskuriin ja oikealle omiin pinoihin. Samat näkymät löytyvät alapalkista. Käytän esittelyssä vain keksittyjä tietoja.
 
-## Painokortin avaaminen
+## Mistä tutkimushaun vastaus tuli?
 
-1. Valitse etusivulla 3–30 kg liukusäätimellä tai miinus- ja pluspainikkeilla.
-2. Paina **Näytä painokortti**.
-3. Tarkastele valitun painon taulukkoarvoja ja palaa takaisin.
+**Tutkimushaku** avaa kirjoituskentän. Kysyn esimerkiksi, mitä anestesiasyvyyden seurannasta on tutkittu. Kun vastaus tulee, avaan **Näytä lähteet**. Katson ensin, millä englanninkielisillä sanoilla haku tehtiin. Sen jälkeen vertaan yhtä väitettä lähdekatkelmaan.
 
-Kortit sisältävät myös lääketietoja, mutta sisältö ei ole kliinisesti validoitua. Virheellinen paino ei saa avata jonkin muun painon tietoja.
+Hakutulos voi puuttua, vaikka yhteys toimii. Jos taas jokin palvelu ei vastannut, sen tila näkyy hakutiedoissa. [Näin tutkimushaku toimii](research-demo.md)
 
-## Kysymys ja vastauksen tallennus
+Sydän tallentaa vastauksen lähdetietoineen. Kortti löytyy **Omat pinot** -näkymästä. Sieltä voin siirtää sen esimerkiksi itse nimeämääni pinoon.
 
-Älä kirjoita potilastietoja. Tutkimushaussa kysymys käsitellään Groq-palvelussa ja englanninkieliset hakusanat lähetetään lähdepalveluihin.
+## Miten oma teksti eroaa hakutuloksesta?
 
-1. Kirjoita yleinen oppimiskysymys ja paina **Lähetä kysymys**.
-2. Lue tiivistelmä. **Näytä lähteet** avaa hakusanat, hakujen tilat, katkelmat ja lisenssit.
-3. Paina **Tallenna vastaus** -sydäntä.
-4. Avaa vasemmanpuoleinen **Omat pinot** -välilehti.
+Valitsen etusivulta **Luo muistiinpano** ja kirjoitan vaikkapa ”Mitä haluan kokeilla seuraavaksi?”. Oletuspino on **Omat muistiinpanot**, mutta voin valita oman pinon jo kirjoittaessani. Onnistuneen tallennuksen jälkeen kenttä tyhjenee. Teksti ei käy kielimallilla.
 
-Jos sopivaa tietoa ei löydy, chat kertoo siitä. Palveluvirhe tai käyttöraja näkyy virheilmoituksena.
+## Miksi laskurin kentät jäävät täyteen?
 
-Chat on rajatun korkuinen laatikko: viestit vierivät sen sisällä ja kirjoituskenttä sekä lähetyspainike pysyvät alareunassa. Kysymys näkyy heti lähetyksen jälkeen. Seuraavan kysymyksen luonnosta voi kirjoittaa haun aikana. Yhteysvirheen jälkeen **Yritä uudelleen** lähettää alkuperäisen kysymyksen uudestaan.
+Laskurissa lähtöaineena on kuiva-aine tai neste. Laskelmassa voi olla yhteensä viisi vaihetta. Tuloskortissa **Näytä laskenta** avaa välivaiheet ja **Esikatsele muistiinpanoa** näyttää, miltä tallennettava kortti näyttää.
 
-Jos luet vanhempia viestejä vastauksen saapuessa, lukukohta säilyy ja **Uusi vastaus ↓** vie uusimpaan viestiin. Näppäimistön avautuessa laatikon korkeus mukautuu käytettävissä olevaan tilaan. Pitkä kirjoitus vierii tekstikentän sisällä. Mobiilissa Enter tekee rivinvaihdon; kysymys lähetetään painikkeesta.
+Halusin pystyä tarkistamaan syötteet myös tallennuksen jälkeen. Siksi kentät säilyvät näkyvissä ja kuittauksesta pääsee suoraan tallennettuun korttiin. Jos muutan arvoja tässä laskelmassa, **Tallenna muutokset** päivittää saman kortin. Uuden laskelman aloitan tyhjentämällä kentät oikean yläkulman nuolikuvakkeesta. Vahvistus koskee vain laskuria.
 
-## Oma muistiinpano
+## Mitä painon vaihtaminen muuttaa?
 
-1. Valitse etusivun laatikosta **Luo muistiinpano** ja kirjoita teksti.
-2. Valitse **Tallenna pinoon** -valikosta kohde tai jätä oletus **Omat muistiinpanot**. Valikko näyttää myös itse luodut pinot niiden nykyisillä nimillä.
-3. Paina **Tallenna muistiinpano**. Kuittaus näyttää kohdepinon, ja kenttä tyhjenee seuraavaa muistiinpanoa varten. Jos tallennus epäonnistuu, teksti ja valinta säilyvät.
-4. Avaa tallennettu kortti **Omat pinot** -välilehdeltä. Siellä voit muokata tekstiä tai siirtää kortin toiseen pinoon.
-
-Muistiinpanot säilyvät tällä laitteella, eikä niitä lähetetä chat-palvelulle. Keskeneräinen teksti säilyy, kun vaihdat tutkimushaun ja muistiinpanon välillä, mutta ei sivun uudelleenlatauksessa. Jos valittu pino poistetaan kesken kirjoittamisen, kohteeksi vaihtuu oletuspino. Oletuspino luodaan tarvittaessa, kun siihen tallennetaan ensimmäisen kerran.
-
-## Korttien järjestäminen
-
-1. Luo nimetty pino Omat pinot -näkymässä.
-2. Avaa tallennettu kortti ja siirrä se haluamaasi pinoon.
-3. Muuta korttien järjestystä painikkeilla.
-4. Nimeä pino uudelleen tai poista se tarvittaessa.
-
-Pinon poistaminen jättää kortit Järjestämättömiin. Kortin poistaminen pyytää vahvistuksen. Tallennus on paikallinen eikä päivitä vastausta lähteiden muuttuessa.
-
-Tallennettujen korttien järjestäminen raahaamalla ei ole toteutettu toiminto. Muistilistan kuittauspolku on vasta jatkoidea.
-
-## Laimennuksen tallentaminen
-
-1. Avaa **Laskuri** ja valitse **Kuiva-aine** tai **Neste**.
-2. Syötä valmisteen ja laimentimen tiedot. Tarkista pitoisuus ja muistiinpanon esikatselu.
-3. Tallenna laskelma. Löydät sen **Omat pinot** -sivun **Laimennukset**-pinosta.
-
-## Annosasetusten muuttaminen
-
-Avaa **Asetukset**, valitse anestesialääke ja tarkista muutoksen esikatselu ennen tallentamista. Muutos näkyy painokorteissa. Voit palauttaa oletukset asetuksissa.
+Painovalitsimen plus- ja miinuspainikkeet sekä liukusäädin vaihtavat painoa. **Näytä painokortti** avaa sitä vastaavan kortin. Kortissa näkyvät myös [itse tekemäni asetukset](dose-settings.md). Painon vaihto ei muuta elvytystiivistelmiä, hätätilannekortteja tai tutkimushaun kysymystä.

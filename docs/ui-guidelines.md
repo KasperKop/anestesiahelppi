@@ -1,31 +1,15 @@
-# Ulkoasun periaatteet
+# Miksi käyttöliittymä näyttää tältä?
 
-Ulkoasussa käytetään lämmintä vaaleaa taustaa, valkoisia kortteja ja sinisiä toimintoja. Tavoite on rauhallinen puhelimella luettava näkymä. Värit ovat `src/theme/tokens.ts`-tiedostossa.
+Suunnittelen näkymät ensisijaisesti puhelimelle. Yritän huomata testatessa, mitä katson ensin, mitä yritän painaa ja missä kohtaa joudun pysähtymään miettimään, onnistuiko toiminto.
 
-| Käyttö                     | Väri      |
-| -------------------------- | --------- |
-| Tausta                     | `#F7F3EB` |
-| Kortti                     | `#FFFFFF` |
-| Vaaleansininen pinta       | `#EAF6FC` |
-| Toimintoväri               | `#2DAAE1` |
-| Pääteksti                  | `#202124` |
-| Lisätieto                  | `#6B7280` |
-| Kriittisen tiedon korostus | `#D92D20` |
+## Kolme esimerkkiä
 
-Punainen on varattu painokortin hätälääkeosion kaltaiseen korostukseen. Tavalliset toiminnot ovat sinisiä. Merkitys kerrotaan myös tekstillä.
+- **Painokortti.** Pitkä lääkelista vierii pystysuunnassa. Valmiiden ja itse lisättyjen lääkkeiden nimet ja annokset asettuvat samoihin sarakkeisiin. Vahvuus ja tilavuus erottuvat päätekstistä. Leijuvasta alapalkista pääsee muihin näkymiin myös kesken listan.
+- **Laimennuslaskuri.** Neljä yhtä pitkää painiketta teki tallennuksesta hankalan erottaa. Jätin sille oman painikkeen ja siirsin laskennan ja esikatselun tuloskorttiin. Tallennuksesta kertoo teksti ja valintamerkki myös animaation jälkeen.
+- **Tutkimushaku.** Keskustelulla on oma vieritysalueensa. Jos luen aiempaa viestiä, voin siirtyä tuoreimpaan vastaukseen erillisellä painikkeella. Viitteet ja katkelmat avautuvat vastauksen yhteydestä.
 
-## Näkymät
+## Värit ja saavutettavuus
 
-- Etusivulla painovalitsin on ylimpänä ja chat sen alapuolella.
-- Chatissa otsikko ja lyhyt vastaus ovat pääasia. Hakutiedot, lähteet ja lisenssit avautuvat **Näytä lähteet** -painikkeesta.
-- Tallennetut vastaukset käyttävät samaa vastauskorttia kuin chat.
-- Omat pinot -näkymään pääsee näkyvästä välilehdestä; eleitä ei tarvita.
-- Painokortin tiedot ryhmitellään lyhyisiin osioihin.
+Vaalea tausta ja valkoiset kortit erottavat sisällöt toisistaan. Sininen toistuu tavallisissa toiminnoissa, punainen elvytyksen ja hätätilanteiden yhteydessä. [Teeman perusvärit](../src/theme/tokens.ts) löytyvät suoraan koodista. Osassa näkymistä on lisäksi omia sävyjä.
 
-## Tekstityyli
-
-Käytä tavallista suomea ja samoja nimiä: **painokortti**, **lähteet**, **tallennettu vastaus** ja **Omat pinot**. Kerro toiminnosta suoraan. Älä kutsu prototyyppiä valmiiksi hoitotyökaluksi tai wikiartikkelia tarkistetuksi hoito-ohjeeksi.
-
-## Saavutettavuus
-
-Painovalitsimella on nimetyt plus- ja miinuspainikkeet liukusäätimen lisäksi. Järjestämistoiminnot ovat painikkeita. Kattava näppäimistö-, ruudunlukija-, kontrasti- ja suuren tekstin tarkistus on vielä avoin [tehtävässä #5](https://github.com/KasperKop/anestesiahelppi/issues/5). Dokumentoitu tavoite ei tarkoita, että koko sovellus olisi saavutettavuustestattu.
+Pyyhkäisyä täydentävät painikkeet. Painoa voi muuttaa myös ilman liukusäädintä. Olen kokeillut käyttöliittymää iPhonella, mutta kattava [saavutettavuuden arviointi](https://github.com/KasperKop/anestesiahelppi/issues/5) on kesken.

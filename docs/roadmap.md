@@ -1,34 +1,24 @@
-# Kehityksen tilanne
+# Miten projekti on edennyt?
 
-Päivitetty 19.12.2026. Olen aloittanut iOS- ja Android-versioiden kehityksen selaindemon rinnalla. Teen yhteiset käyttöliittymämuutokset samaan koodipohjaan ja testaan alustakohtaiset erot erikseen.
+Ensimmäinen ajatukseni oli muistilista. Aloitin kuitenkin painokortista, koska sen avulla pystyin heti kokeilemaan, kuinka paljon tietoa puhelimen ruudulta voi hahmottaa yhdellä silmäyksellä.
 
-## Toteutettu
+## Mitä olen saanut toimimaan?
 
-- Expo-, React Native- ja TypeScript-sovelluspohja.
-- Ensimmäinen iPhone-kokeilu Expo Golla. Testasin tekstien ja kuvakkeiden kokoa, näppäimistöä sekä välilehtien vaihtamista pyyhkäisemällä.
-- Leijuva alapalkki ja yhteiset pyyhkäisysuunnat selaimessa ja mobiilisovelluksessa.
-- Painovalitsin ja painokortit 3–30 kg:n alueelle.
-- Painokortin ikäarvio ja lääkekohtaiset annosasetukset.
-- Laimennuslaskuri kuiva-aineille ja liuoksille, monivaiheinen laskenta ja tallennus omaan pinoon.
-- Elvytysnäkymät kolmelle ikäryhmälle ja 12 hätätilannekorttia.
-- Tutkimushaku ja omat muistiinpanot painovalitsimen alapuolella.
-- WikiAnesthesia-, PubMed-, Europe PMC- ja DOAJ-haku.
-- Lähde- ja hakutiedot avattavan painikkeen takana.
-- Vastauksen tallennus ja omien pinojen luonti, nimeäminen ja järjestäminen.
-- Paikallinen tallennus sekä GitHub Pages- ja Cloudflare-julkaisu.
-- Automaattiset koodin, käyttöliittymätoimintojen ja palvelimen tarkistukset.
+- Painovalitsimesta avautuu 28 painokorttia. Myöhemmin lisäsin ikätekstin, omat lääkkeet ja mahdollisuuden muokata valmiiden lääkkeiden asetuksia.
+- Tutkimushaussa voi avata vastauksen taustalla olevat katkelmat. Samoihin pinoihin voi tallentaa hakutuloksia, omia tekstejä ja laskelmia.
+- Laimennuslaskurin tallennus jäi aluksi helposti huomaamatta. Nyt kuittauksesta näkee kohdepinon ja voi avata juuri tallennetun kortin.
+- Etusivulta pääsee myös elvytystiivistelmiin ja hätätilannekortteihin.
 
-## Seuraavaksi
+## Selaimesta puhelimeen
 
-- [Pieni käytettävyyskokeilu (#4)](https://github.com/KasperKop/anestesiahelppi/issues/4) ja [saavutettavuuden tarkistus (#5)](https://github.com/KasperKop/anestesiahelppi/issues/5).
-- [Riippuvuuksien tietoturvahavaintojen selvitys (#10)](https://github.com/KasperKop/anestesiahelppi/issues/10).
-- Omien lääkkeiden, asetusten ja muistiinpanojen säilyminen uudelleenkäynnistyksessä sekä käyttö ilman verkkoyhteyttä.
-- Android-laitetesti ja itsenäisesti asennettavien testiversioiden valmistelu.
+iPhone-kokeilussa huomasin, että yritin palata laskurista etusivulle pyyhkäisemällä. Siksi lisäsin saman eleen selaimeen ja mobiilisovellukseen. Leijuva alapalkki jäi toiseksi tavaksi siirtyä näkymästä toiseen.
 
-## Mahdollisia jatkoideoita
+Androidin ensimmäinen APK on valmistunut. Testasin GitHubista lähtevän päivityksen ja tarkistin, että päivityspalvelin palautti juuri tälle paketille tarkoitetun version. Asennus ja päivityksen latautuminen Android-puhelimessa ovat vielä kokeilematta. iPhonella käytän Expo Gota. [Mobiiliversioiden toteutus](mobile-preview.md)
 
-[Muistilistat (#1)](https://github.com/KasperKop/anestesiahelppi/issues/1), [oma sisältökokoelma (#7)](https://github.com/KasperKop/anestesiahelppi/issues/7) ja sen [tarkistuskäytäntö (#8)](https://github.com/KasperKop/anestesiahelppi/issues/8) sekä pilvitallennus ja sovelluskauppajulkaisu ovat mahdollisia jatkoideoita. Näitä ei tarvitse toteuttaa, jotta nykyinen portfolio olisi esiteltävissä.
+## Mitä haluan selvittää seuraavaksi?
 
-Potilastyöhön soveltuvan tuotteen kehitys olisi erillinen projekti ja vaatisi nykyistä laajemman sisällön, käyttötarkoituksen ja turvallisuuden arvioinnin.
+- Miten hyvin [vastauksen väitteet vastaavat lähteitä](chat-evaluation.md) eri kysymyksillä?
+- Löytyvätkö lähteet ja omat muistiinpanot [ilman opastusta](https://github.com/KasperKop/anestesiahelppi/issues/4)? Miten sovellus toimii [ruudunlukijalla ja suurennetulla tekstillä](https://github.com/KasperKop/anestesiahelppi/issues/5)?
+- Mitkä aiemmista [riippuvuushavainnoista](https://github.com/KasperKop/anestesiahelppi/issues/10) koskevat nykyistä versiota?
 
-[Avoimet tehtävät](https://github.com/KasperKop/anestesiahelppi/issues) ovat GitHubin issueissa. Alkuperäinen versioihin v0.1–v1.0 jaettu suunnitelma löytyy git-historiasta; sitä ei enää käytetä julkaisulupauksena.
+[Muistilista](https://github.com/KasperKop/anestesiahelppi/issues/1) on edelleen mahdollinen jatkoidea. Jos lisään omaa lähdeaineistoa, sen [tietomalli](https://github.com/KasperKop/anestesiahelppi/issues/7) ja [sisällön tarkistaminen](https://github.com/KasperKop/anestesiahelppi/issues/8) ovat erillisiä kysymyksiä. Nykyinen työ keskittyy oppimiseen ja käytettävyyteen.

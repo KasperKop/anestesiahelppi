@@ -1,2 +1,2 @@
-# Local Wrangler only. Never commit .dev.vars.
+# Paikallinen Wrangler lukee avaimen .dev.vars-tiedostosta, joka jää Gitin ulkopuolelle.
 GROQ_API_KEY=

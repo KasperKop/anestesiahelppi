@@ -14,7 +14,7 @@ jest.mock('expo-router', () => ({
   router: { replace: jest.fn(), push: jest.fn() },
 }));
 jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaView: require('react-native').View,
+  SafeAreaView: jest.requireActual('react-native').View,
 }));
 jest.mock('../src/components/WeightSelector', () => ({
   WeightSelector: () => null,
