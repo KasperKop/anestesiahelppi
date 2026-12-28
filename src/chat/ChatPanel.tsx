@@ -17,22 +17,26 @@ import { AnswerCard } from './AnswerCard';
 import { askLive } from './client';
 import { Icon } from '../ui/Icon';
 import { Answer } from './types';
+export type HomePanel = 'chat' | 'note' | null;
 export function ChatPanel({
-  onNavigate,
+  tab: activeTab,
+  onTabChange,
 }: {
-  onNavigate?: (active: boolean) => void;
+  tab?: HomePanel;
+  onTabChange?: (tab: HomePanel) => void;
 }) {
   const height = useChatHeight();
-  const [tab, setTab] = useState<'chat' | 'note' | null>(null);
+  const [localTab, setLocalTab] = useState<HomePanel>(null);
+  const tab = activeTab === undefined ? localTab : activeTab;
+  const setTab = onTabChange ?? setLocalTab;
   const compose = useLocalSearchParams()?.compose;
   const lastCompose = useRef<unknown>(undefined);
   useEffect(() => {
     if (compose && lastCompose.current !== compose) {
       lastCompose.current = compose;
       setTab('note');
-      onNavigate?.(true);
     }
-  }, [compose, onNavigate]);
+  }, [compose, setTab]);
   const panel = useRef<React.ComponentRef<typeof View>>(null);
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -87,10 +91,7 @@ export function ChatPanel({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Takaisin etusivulle"
-            onPress={() => {
-              setTab(null);
-              onNavigate?.(false);
-            }}
+            onPress={() => setTab(null)}
             style={{
               width: 44,
               height: 44,
@@ -125,10 +126,7 @@ export function ChatPanel({
               key={item.id}
               accessibilityRole="button"
               accessibilityLabel={item.label}
-              onPress={() => {
-                setTab(item.id);
-                onNavigate?.(true);
-              }}
+              onPress={() => setTab(item.id)}
               style={{
                 flex: 1,
                 minHeight: 55,

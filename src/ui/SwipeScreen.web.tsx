@@ -9,10 +9,12 @@ const editing =
 export function SwipeScreen({
   path,
   disabled = false,
+  onSwipeBack,
   children,
 }: {
   path: TabPath;
   disabled?: boolean;
+  onSwipeBack?: () => void;
   children: ReactElement;
 }) {
   const start = useRef<Start | null>(null);
@@ -51,7 +53,7 @@ export function SwipeScreen({
           !e.isPrimary ||
           e.button !== 0 ||
           (e.target instanceof Element && e.target.closest(editing)) ||
-          document.activeElement?.matches(editing)
+          (!onSwipeBack && document.activeElement?.matches(editing))
         )
           return;
         start.current = {
@@ -79,7 +81,7 @@ export function SwipeScreen({
         const dx = e.clientX - from.x;
         const speed = (1000 * dx) / Math.max(1, e.timeStamp - from.time);
         const target = swipeTarget(
-          path,
+          onSwipeBack ? 'home-panel' : path,
           dx,
           e.clientY - from.y,
           speed,
@@ -87,7 +89,8 @@ export function SwipeScreen({
         );
         if (target) {
           suppressClick.current = true;
-          router.navigate(target);
+          if (onSwipeBack) onSwipeBack();
+          else router.navigate(target);
         }
       }}
       onClickCapture={(e) => {

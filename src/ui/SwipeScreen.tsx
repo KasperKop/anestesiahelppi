@@ -29,10 +29,12 @@ export function SliderGesture({ children }: { children: ReactElement }) {
 export function SwipeScreen({
   path,
   disabled = false,
+  onSwipeBack,
   children,
 }: {
   path: TabPath;
   disabled?: boolean;
+  onSwipeBack?: () => void;
   children: ReactElement;
 }) {
   const { width } = useWindowDimensions();
@@ -43,16 +45,18 @@ export function SwipeScreen({
     activeOffsetX: [-16, 16],
     failOffsetY: [-12, 12],
     onDeactivate(event) {
-      if (disabled || Keyboard.isVisible()) return;
+      if (disabled || (!onSwipeBack && Keyboard.isVisible())) return;
       const target = swipeTarget(
-        path,
+        onSwipeBack ? 'home-panel' : path,
         event.translationX,
         event.translationY,
         event.velocityX,
         width,
         event.canceled,
       );
-      if (target) router.navigate(target);
+      if (!target) return;
+      if (onSwipeBack) onSwipeBack();
+      else router.navigate(target);
     },
   });
   return (

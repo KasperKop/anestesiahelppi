@@ -24,3 +24,10 @@ test('only clear, completed horizontal gestures can change tabs', () => {
   expect(swipeTarget('/', -42, 3, -680, 390)).toBe('/calculator');
   expect(swipeTarget('/calculator', 42, 3, 680, 390)).toBe('/');
 });
+
+test('home panels only accept a completed right swipe back to home', () => {
+  expect(swipeTarget('home-panel', 100, 4, 0, 390)).toBe('/');
+  expect(swipeTarget('home-panel', -100, 4, -800, 390)).toBeUndefined();
+  expect(swipeTarget('home-panel', 100, 120, 0, 390)).toBeUndefined();
+  expect(swipeTarget('home-panel', 100, 4, 0, 390, true)).toBeUndefined();
+});

@@ -1,9 +1,10 @@
 import { SwipeScreen } from '@/src/ui/SwipeScreen';
 import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
-import { useState, useRef } from 'react';
+import { useCallback, useState, useRef } from 'react';
 import { useSettings } from '@/src/settings/context';
 import { router } from 'expo-router';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,7 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrototypeNotice } from '@/src/components/PrototypeNotice';
 import { WeightSelector } from '@/src/components/WeightSelector';
-import { ChatPanel } from '@/src/chat/ChatPanel';
+import { ChatPanel, type HomePanel } from '@/src/chat/ChatPanel';
 import { ui } from '@/src/ui/primitives';
 import { Icon } from '@/src/ui/Icon';
 import { useKeyboardVisible } from '@/src/ui/useKeyboardVisible';
@@ -22,11 +23,19 @@ export default function HomeScreen() {
   const onDockScroll = useDockScroll();
   const dockPadding = useDockPadding();
   const keyboard = useKeyboardVisible();
-  const [writing, setWriting] = useState(false);
+  const [panel, setPanel] = useState<HomePanel>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const changePanel = useCallback((next: HomePanel) => {
+    if (!next) Keyboard.dismiss();
+    setPanel(next);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, []);
   const { weight, setWeight } = useSettings();
   return (
-    <SwipeScreen path="/" disabled={writing}>
+    <SwipeScreen
+      path="/"
+      onSwipeBack={panel ? () => changePanel(null) : undefined}
+    >
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
         <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -43,7 +52,7 @@ export default function HomeScreen() {
               dockPadding,
             ]}
           >
-            {!writing && (
+            {!panel && (
               <View style={{ gap: 16 }}>
                 <View
                   style={{
@@ -149,12 +158,7 @@ export default function HomeScreen() {
                 </View>
               </View>
             )}
-            <ChatPanel
-              onNavigate={(active) => {
-                setWriting(active);
-                scroll.current?.scrollTo({ y: 0, animated: false });
-              }}
-            />
+            <ChatPanel tab={panel} onTabChange={changePanel} />
 
             {!keyboard && <PrototypeNotice />}
           </ScrollView>
