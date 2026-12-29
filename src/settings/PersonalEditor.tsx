@@ -95,10 +95,6 @@ export function PersonalEditor({
   );
   return (
     <>
-      <Button label="Takaisin asetuksiin" onPress={close} disabled={busy} />
-      <Text accessibilityRole="header" style={ui.heading}>
-        {initial ? 'Muokkaa omaa lääkettä' : 'Lisää oma lääke'}
-      </Text>
       {field('Lääkkeen nimi', name, setName)}
       {duplicate && (
         <Text accessibilityRole="alert">

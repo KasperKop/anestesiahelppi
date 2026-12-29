@@ -2,8 +2,15 @@ import { SwipeScreen } from '@/src/ui/SwipeScreen';
 import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { PersonalEditor } from './PersonalEditor';
 import { PersonalDrug } from './personal';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
+  ChevronDown,
+  CircleHelp,
+  SlidersHorizontal,
+  RotateCcw,
+} from 'lucide-react-native';
+import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -132,15 +139,6 @@ function Editor({ drug, close }: { drug: Drug; close: () => void }) {
   );
   return (
     <>
-      <Button
-        label="Takaisin asetuksiin"
-        icon="left"
-        onPress={close}
-        disabled={busy}
-      />
-      <Text accessibilityRole="header" style={ui.heading}>
-        {drug.name}
-      </Text>
       {field(
         isRange(drug) ? 'Annoksen alaraja' : 'Annos painokiloa kohti',
         low,
@@ -242,20 +240,148 @@ function Editor({ drug, close }: { drug: Drug; close: () => void }) {
     </>
   );
 }
+function MedicineMenu({
+  open,
+  modified,
+}: {
+  modified: number;
+  open: (page: 'own' | 'preset') => void;
+}) {
+  const { settings } = useSettings();
+  const [expanded, setExpanded] = useState(true);
+  const [help, setHelp] = useState(false);
+  const n = settings.personal?.length ?? 0;
+  return (
+    <>
+      <View style={styles.bar}>
+        <Text
+          accessibilityRole="header"
+          style={[ui.heading, { fontSize: 30, flex: 1 }]}
+        >
+          Asetukset
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Tietoa asetuksista"
+          accessibilityState={{ expanded: help }}
+          style={styles.circle}
+          onPress={() => setHelp(!help)}
+        >
+          <CircleHelp color="#136489" size={23} />
+        </Pressable>
+      </View>
+      {help && (
+        <Text style={styles.description}>
+          Omat lääkkeet ja muutokset valmiiden lääkkeiden annoksiin ja
+          vahvuuksiin näkyvät tämän laitteen kaikilla painokorteilla.
+        </Text>
+      )}
+      <View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Lääkkeet"
+          accessibilityState={{ expanded }}
+          style={[styles.bar, { minHeight: 50 }]}
+          onPress={() => setExpanded(!expanded)}
+        >
+          <Text style={[ui.title, { fontSize: 21, flex: 1 }]}>Lääkkeet</Text>
+          {expanded ? (
+            <ChevronDown size={20} color={colors.textSecondary} />
+          ) : (
+            <Icon name="next" size={20} />
+          )}
+        </Pressable>
+        {expanded &&
+          (
+            [
+              {
+                page: 'own',
+                title: 'Omat lääkkeet',
+                description:
+                  'Lisää lääke tai muokkaa sen vahvuutta ja annosta.',
+                summary: n === 1 ? '1 oma lääke' : n + ' omaa lääkettä',
+              },
+              {
+                page: 'preset',
+                title: 'Valmiit lääkkeet',
+                description:
+                  'Muuta painokohtaista annosta tai palauta oletusannos.',
+                summary: drugs.length + ' lääkettä',
+              },
+            ] as const
+          ).map((item) => (
+            <Pressable
+              key={item.page}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              accessibilityHint={item.description + ' ' + item.summary}
+              onPress={() => open(item.page)}
+              style={({ pressed }) => [
+                styles.menuRow,
+                pressed && { backgroundColor: colors.supportingSurface },
+              ]}
+            >
+              <View style={styles.symbol}>
+                <SlidersHorizontal size={23} color="#12668a" />
+              </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={styles.name}>{item.title}</Text>
+                <Text style={styles.description}>{item.description}</Text>
+                <View style={[ui.row, { marginTop: 4 }]}>
+                  <Text style={ui.small}>{item.summary}</Text>
+                  {item.page === 'preset' && modified > 0 && (
+                    <Text style={{ color: '#805200', fontSize: 13 }}>
+                      ● {modified} muokattu
+                    </Text>
+                  )}
+                </View>
+              </View>
+              <Icon name="next" size={19} color={colors.textSecondary} />
+            </Pressable>
+          ))}
+      </View>
+    </>
+  );
+}
 export default function SettingsScreen() {
   const onDockScroll = useDockScroll();
   const dockPadding = useDockPadding();
   const { settings, ready, busy, reset } = useSettings();
   const [editing, setEditing] = useState<Drug>();
-  const [expanded, setExpanded] = useState(false);
+  const [page, setPage] = useState<'menu' | 'own' | 'preset'>('menu');
+  const [modifiedOnly, setModifiedOnly] = useState(false);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [personal, setPersonal] = useState<PersonalDrug | 'new'>();
   const [confirmReset, setConfirmReset] = useState(false);
   const [notice, setNotice] = useState('');
   const count = Object.keys(settings.overrides).length;
+  const changed = drugs.filter(
+    (d) => settings.overrides[d.id] || settings.strengths?.[d.id],
+  );
+  function back() {
+    Keyboard.dismiss();
+    if (personal) setPersonal(undefined);
+    else if (editing) setEditing(undefined);
+    else {
+      setPage('menu');
+      setModifiedOnly(false);
+      setNotice('');
+    }
+  }
+  const title = personal
+    ? personal === 'new'
+      ? 'Lisää oma lääke'
+      : 'Muokkaa omaa lääkettä'
+    : (editing?.name ??
+      (page === 'own' ? 'Omat lääkkeet' : 'Valmiit lääkkeet'));
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [page, personal, editing]);
   return (
     <SwipeScreen
       path="/settings"
-      disabled={!!personal || !!editing || confirmReset}
+      disabled={busy || confirmReset}
+      onSwipeBack={page === 'menu' ? undefined : back}
     >
       <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
         <KeyboardAvoidingView
@@ -263,6 +389,7 @@ export default function SettingsScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <ScrollView
+            ref={scroll}
             onScroll={onDockScroll}
             scrollEventThrottle={16}
             keyboardShouldPersistTaps="handled"
@@ -274,79 +401,143 @@ export default function SettingsScreen() {
             ]}
           >
             <SettingsNotice />
+            {page !== 'menu' && (
+              <View style={styles.bar}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    personal
+                      ? 'Takaisin omiin lääkkeisiin'
+                      : editing
+                        ? 'Takaisin valmiisiin lääkkeisiin'
+                        : 'Takaisin asetuksiin'
+                  }
+                  style={styles.circle}
+                  disabled={busy}
+                  onPress={back}
+                >
+                  <Icon name="previous" />
+                </Pressable>
+                <Text
+                  accessibilityRole="header"
+                  style={[ui.heading, { flex: 1, fontSize: 23 }]}
+                >
+                  {title}
+                </Text>
+              </View>
+            )}
             {!ready ? (
               <Text style={ui.body}>Ladataan asetuksia…</Text>
             ) : personal ? (
               <PersonalEditor
                 initial={personal === 'new' ? undefined : personal}
-                close={() => setPersonal(undefined)}
+                close={back}
               />
             ) : editing ? (
-              <Editor
-                key={editing.id}
-                drug={editing}
-                close={() => setEditing(undefined)}
-              />
+              <Editor key={editing.id} drug={editing} close={back} />
             ) : (
               <>
-                <Text accessibilityRole="header" style={ui.heading}>
-                  Asetukset
-                </Text>
-                <Text style={ui.body}>
-                  Omat lääkkeet ja annosmuutokset näkyvät tämän laitteen
-                  kaikilla painokorteilla.
-                </Text>
-                {!!notice && (
-                  <Text accessibilityLiveRegion="polite" style={styles.note}>
-                    {notice}
-                  </Text>
-                )}
-                <View style={ui.panel}>
-                  <Text style={ui.title}>Omat lääkkeet</Text>
-                  {(settings.personal ?? []).map((d) => (
+                {page === 'menu' ? (
+                  <MedicineMenu modified={changed.length} open={setPage} />
+                ) : page === 'own' ? (
+                  <>
+                    <Text style={styles.description}>
+                      Lisää oma lääke kaikille painokorteille. Napauta lääkkeen
+                      nimeä, kun haluat muokata sitä tai poistaa sen.
+                    </Text>
                     <Pressable
                       accessibilityRole="button"
-                      key={d.id}
-                      onPress={() => setPersonal(d)}
-                      style={styles.listRow}
+                      accessibilityLabel="Lisää oma lääke"
+                      style={styles.add}
+                      onPress={() => setPersonal('new')}
                     >
-                      <View style={{ flex: 1 }}>
-                        <Text style={ui.title}>{d.name}</Text>
-                        <Text style={styles.note}>
-                          {String(d.strength).replace('.', ',')}{' '}
-                          {d.strengthUnit}
-                          /ml · {String(d.dosePerKg).replace('.', ',')}{' '}
-                          {d.doseUnit}/kg
-                        </Text>
-                      </View>
-                      <Icon name="pencil" size={18} />
+                      <Icon name="plus" color="white" size={18} />
+                      <Text style={{ fontWeight: '700', color: 'white' }}>
+                        Lisää oma lääke
+                      </Text>
                     </Pressable>
-                  ))}
-                  <Button
-                    primary
-                    label="Lisää oma lääke"
-                    onPress={() => setPersonal('new')}
-                  />
-                </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Valmiiden lääkkeiden annokset"
-                  accessibilityState={{ expanded }}
-                  style={[styles.list, styles.listRow]}
-                  onPress={() => setExpanded(!expanded)}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={ui.title}>Valmiiden lääkkeiden annokset</Text>
-                    <Text style={styles.note}>
-                      {drugs.length} lääkettä · {count} muokattu
-                    </Text>
-                  </View>
-                  <Icon name="right" size={18} />
-                </Pressable>
-                {expanded && (
+                    {!settings.personal?.length ? (
+                      <Text style={ui.small}>
+                        Et ole vielä lisännyt omia lääkkeitä.
+                      </Text>
+                    ) : (
+                      <View>
+                        {(settings.personal ?? []).map((d) => (
+                          <Pressable
+                            accessibilityRole="button"
+                            key={d.id}
+                            onPress={() => setPersonal(d)}
+                            style={styles.listRow}
+                          >
+                            <View style={{ flex: 1 }}>
+                              <Text style={styles.name}>{d.name}</Text>
+                              <Text style={styles.note}>
+                                {String(d.strength).replace('.', ',')}{' '}
+                                {d.strengthUnit}
+                                /ml · {String(d.dosePerKg).replace(
+                                  '.',
+                                  ',',
+                                )}{' '}
+                                {d.doseUnit}/kg
+                              </Text>
+                            </View>
+                            <Icon name="pencil" size={18} />
+                          </Pressable>
+                        ))}
+                      </View>
+                    )}
+                  </>
+                ) : (
                   <>
-                    <View style={styles.list}>
-                      {drugs.map((drug) => {
+                    <Text style={styles.description}>
+                      Valitse lääke, jonka annosta tai vahvuutta haluat muuttaa.
+                      Voit palauttaa oletusannoksen myös yhdelle lääkkeelle
+                      kerrallaan.
+                    </Text>
+                    {!!notice && (
+                      <Text
+                        accessibilityLiveRegion="polite"
+                        style={styles.note}
+                      >
+                        {notice}
+                      </Text>
+                    )}
+                    <View style={ui.row}>
+                      {[false, true].map((value) => (
+                        <Pressable
+                          key={String(value)}
+                          accessibilityRole="button"
+                          accessibilityState={{
+                            selected: modifiedOnly === value,
+                          }}
+                          onPress={() => setModifiedOnly(value)}
+                          style={[
+                            styles.chip,
+                            modifiedOnly === value && {
+                              backgroundColor: '#dceef6',
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              ui.buttonText,
+                              modifiedOnly !== value && {
+                                color: colors.textSecondary,
+                              },
+                            ]}
+                          >
+                            {value
+                              ? 'Muokatut (' + changed.length + ')'
+                              : 'Kaikki (' + drugs.length + ')'}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                    {modifiedOnly && !changed.length && (
+                      <Text style={ui.small}>Ei muokattuja lääkkeitä.</Text>
+                    )}
+                    <View>
+                      {(modifiedOnly ? changed : drugs).map((drug) => {
                         const override = settings.overrides[drug.id];
                         return (
                           <Pressable
@@ -365,8 +556,8 @@ export default function SettingsScreen() {
                             ]}
                           >
                             <View style={{ flex: 1, gap: spacing.xs }}>
-                              <Text style={ui.title}>{drug.name}</Text>
-                              <Text style={ui.body}>
+                              <Text style={styles.name}>{drug.name}</Text>
+                              <Text style={styles.description}>
                                 {override
                                   ? doseLabel(override, drug.unit)
                                   : drug.defaultDose === 'table'
@@ -390,21 +581,30 @@ export default function SettingsScreen() {
                                 </>
                               )}
                             </View>
-                            <Icon name="right" size={20} />
+                            <Icon name="pencil" size={20} />
                           </Pressable>
                         );
                       })}
                     </View>
-                    <Button
-                      label="Palauta valmiiden lääkkeiden oletusannokset"
-                      disabled={!count || busy}
-                      onPress={() => setConfirmReset(true)}
-                    />
+                    {!!count && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Palauta valmiiden lääkkeiden oletusannokset"
+                        disabled={busy}
+                        onPress={() => setConfirmReset(true)}
+                        style={[styles.bar, { minHeight: 44 }]}
+                      >
+                        <RotateCcw size={18} color="#136489" />
+                        <Text style={[ui.buttonText, { flex: 1 }]}>
+                          Palauta kaikki oletusannokset
+                        </Text>
+                      </Pressable>
+                    )}
                   </>
                 )}
+                <Disclaimer />
               </>
             )}
-            <Disclaimer />
           </ScrollView>
         </KeyboardAvoidingView>
         <Modal
@@ -432,7 +632,10 @@ export default function SettingsScreen() {
                 onPress={async () => {
                   const ok = await reset();
                   setConfirmReset(false);
-                  if (ok) setNotice('Kaikki oletukset palautettu.');
+                  if (ok) {
+                    setModifiedOnly(false);
+                    setNotice('Oletusannokset palautettu.');
+                  }
                 }}
               />
               <Button
@@ -480,18 +683,57 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  list: {
-    borderRadius: radii.md,
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  circle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.surface,
-    borderColor: colors.border,
     borderWidth: 1,
-    overflow: 'hidden',
+    borderColor: colors.border,
+  },
+  symbol: {
+    width: 44,
+    height: 44,
+    borderRadius: 15,
+    backgroundColor: '#d9eef8',
+    alignSelf: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 19,
+    borderTopWidth: 1,
+    borderColor: colors.border,
+  },
+  name: { fontSize: 17, fontWeight: '700', color: colors.textPrimary },
+  description: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
+  chip: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    justifyContent: 'center',
+    borderRadius: 24,
+  },
+  add: {
+    flexDirection: 'row',
+    gap: 6,
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: '#12668a',
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 24,
   },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.md,
+    paddingVertical: 14,
     minHeight: 64,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,

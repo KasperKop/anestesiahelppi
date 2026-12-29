@@ -1,4 +1,6 @@
+import { SwipeScreen } from '../src/ui/SwipeScreen';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -9,6 +11,9 @@ import { SettingsProvider } from '../src/settings/context';
 import SettingsScreen from '../src/settings/SettingsScreen';
 import { emptySettings } from '../src/settings/model';
 import { readSettings, writeSettings } from '../src/settings/storage';
+jest.mock('../src/ui/SwipeScreen', () => ({
+  SwipeScreen: jest.fn(jest.requireActual('../src/ui/SwipeScreen').SwipeScreen),
+}));
 jest.mock('../src/settings/storage', () => ({
   readSettings: jest.fn(),
   writeSettings: jest.fn(),
@@ -35,9 +40,7 @@ beforeEach(() => {
 });
 it('saves, reloads and restores a custom dose', async () => {
   const view = await render(<App />);
-  await fireEvent.press(
-    await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
-  );
+  await fireEvent.press(await screen.findByLabelText('Valmiit lääkkeet'));
   await fireEvent.press(await screen.findByLabelText('Muokkaa: Fentanyyli'));
   await fireEvent.changeText(
     screen.getByLabelText('Annos painokiloa kohti'),
@@ -52,9 +55,7 @@ it('saves, reloads and restores a custom dose', async () => {
   await view.unmount();
   read.mockResolvedValue(persisted);
   await render(<App />);
-  await fireEvent.press(
-    await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
-  );
+  await fireEvent.press(await screen.findByLabelText('Valmiit lääkkeet'));
   await screen.findByText('Muokattu');
   await fireEvent.press(
     screen.getByLabelText('Palauta valmiiden lääkkeiden oletusannokset'),
@@ -70,9 +71,7 @@ it('saves, reloads and restores a custom dose', async () => {
 });
 it('requires confirmation after each significant edit and blocks invalid input', async () => {
   await render(<App />);
-  await fireEvent.press(
-    await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
-  );
+  await fireEvent.press(await screen.findByLabelText('Valmiit lääkkeet'));
   await fireEvent.press(await screen.findByLabelText('Muokkaa: Fentanyyli'));
   const input = screen.getByLabelText('Annos painokiloa kohti');
   await fireEvent.changeText(input, '0');
@@ -92,7 +91,7 @@ it('shows a storage failure and falls back to defaults', async () => {
   await screen.findByText(
     'Asetuksia ei voitu lukea. Käytössä ovat oletusannokset.',
   );
-  await fireEvent.press(screen.getByLabelText('Valmiiden lääkkeiden annokset'));
+  await fireEvent.press(screen.getByLabelText('Valmiit lääkkeet'));
   await fireEvent.press(screen.getByLabelText('Muokkaa: Fentanyyli'));
   await fireEvent.changeText(
     screen.getByLabelText('Annos painokiloa kohti'),
@@ -100,11 +99,14 @@ it('shows a storage failure and falls back to defaults', async () => {
   );
   await fireEvent.press(screen.getByLabelText('Tallenna'));
   await screen.findByText(/Asetusten tallennus epäonnistui/);
-  await fireEvent.press(screen.getByLabelText('Takaisin asetuksiin'));
+  await fireEvent.press(
+    screen.getByLabelText('Takaisin valmiisiin lääkkeisiin'),
+  );
   expect(screen.queryByText('Muokattu')).toBeNull();
 });
 it('changes an existing personal medicine in place and deletes only after confirmation', async () => {
   await render(<App />);
+  await fireEvent.press(await screen.findByLabelText('Omat lääkkeet'));
   await fireEvent.press(await screen.findByLabelText('Lisää oma lääke'));
   await fireEvent.changeText(
     screen.getByLabelText('Lääkkeen nimi'),
@@ -133,9 +135,7 @@ it('changes an existing personal medicine in place and deletes only after confir
 });
 it('saves and clears a strength without replacing the original table', async () => {
   await render(<App />);
-  await fireEvent.press(
-    await screen.findByLabelText('Valmiiden lääkkeiden annokset'),
-  );
+  await fireEvent.press(await screen.findByLabelText('Valmiit lääkkeet'));
   for (const value of ['2,5', '']) {
     await fireEvent.press(await screen.findByLabelText('Muokkaa: Propofoli'));
     const input = screen.getByLabelText('Vahvuus');
@@ -151,4 +151,36 @@ it('saves and clears a strength without replacing the original table', async () 
       write.mock.calls[write.mock.calls.length - 1]?.[0].strengths?.propofol,
     ).toBe(value || undefined);
   }
+});
+
+it('returns one level per back swipe and only enables tab navigation at the root', async () => {
+  await render(<App />);
+  const back = () =>
+    jest.mocked(SwipeScreen).mock.calls.at(-1)?.[0].onSwipeBack;
+  await screen.findByLabelText('Omat lääkkeet');
+  expect(back()).toBeUndefined();
+  for (const [menu, action] of [
+    ['Omat lääkkeet', 'Lisää oma lääke'],
+    ['Valmiit lääkkeet', 'Muokkaa: Fentanyyli'],
+  ]) {
+    await fireEvent.press(screen.getByLabelText(menu));
+    await fireEvent.press(screen.getByLabelText(action));
+    await act(async () => back()?.());
+    expect(screen.getByLabelText(action)).toBeTruthy();
+    await act(async () => back()?.());
+    expect(screen.getByLabelText(menu)).toBeTruthy();
+    expect(back()).toBeUndefined();
+  }
+  expect(write).not.toHaveBeenCalled();
+});
+it('includes strength-only edits in the modified list', async () => {
+  read.mockResolvedValueOnce({
+    ...emptySettings(),
+    strengths: { propofol: '2' },
+  });
+  await render(<App />);
+  await fireEvent.press(await screen.findByLabelText('Valmiit lääkkeet'));
+  await fireEvent.press(screen.getByText('Muokatut (1)'));
+  expect(screen.getByLabelText('Muokkaa: Propofoli')).toBeTruthy();
+  expect(screen.queryByLabelText('Muokkaa: Fentanyyli')).toBeNull();
 });
