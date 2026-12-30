@@ -8,6 +8,12 @@ Suunnittelen näkymät ensisijaisesti puhelimelle. Yritän huomata testatessa, m
 - **Laimennuslaskuri.** Neljä yhtä pitkää painiketta teki tallennuksesta hankalan erottaa. Jätin sille oman painikkeen ja siirsin laskennan ja esikatselun tuloskorttiin. Tallennuksesta kertoo teksti ja valintamerkki myös animaation jälkeen.
 - **Tutkimushaku.** Keskustelulla on oma vieritysalueensa. Jos luen aiempaa viestiä, voin siirtyä tuoreimpaan vastaukseen erillisellä painikkeella. Viitteet ja katkelmat avautuvat vastauksen yhteydestä.
 
+## Leijuva alapalkki
+
+Vertailin valkoista palkkia ja vaaleaa lasipintaa vierittämällä värillisiä pinoja niiden alta. Valitsin valkoiselle sävylle 35 prosentin peittävyyden. Selaimessa sumennan taustan ja yhteensopivissa iPhoneissa käytän järjestelmän lasitehostetta. Muilla laitteilla vaaleampi pohja auttaa erottamaan kuvakkeet tekstin päällä.
+
+Palkki pienenee listaa selatessa ja palaa täyteen kokoonsa, kun vieritän takaisin. Välilehteä voi vaihtaa napauttamalla tai vetämällä valinnan kuvakkeesta toiseen. Erotin [palkin koon ja valinnan animaatiot](../src/ui/FloatingDock.tsx), jotta vieritys ei käynnistä valinnan liikettä uudelleen.
+
 ## Värit ja saavutettavuus
 
 Vaalea tausta ja valkoiset kortit erottavat sisällöt toisistaan. Sininen toistuu tavallisissa toiminnoissa, punainen elvytyksen ja hätätilanteiden yhteydessä. [Teeman perusvärit](../src/theme/tokens.ts) löytyvät suoraan koodista. Osassa näkymistä on lisäksi omia sävyjä.
