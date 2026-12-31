@@ -1,3 +1,4 @@
+import { InfoButton } from '@/src/guide/links';
 import { SwipeScreen } from '@/src/ui/SwipeScreen';
 import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { useCallback, useState, useRef } from 'react';
@@ -72,19 +73,7 @@ export default function HomeScreen() {
                   >
                     Anestesiahelppi
                   </Text>
-                  <Text
-                    style={{
-                      color: '#106589',
-                      fontWeight: '700',
-                      backgroundColor: '#e4f2f8',
-                      borderRadius: 22,
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
-                      fontSize: 12,
-                    }}
-                  >
-                    Demo
-                  </Text>
+                  <InfoButton />
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {(

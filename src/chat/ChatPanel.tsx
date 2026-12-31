@@ -182,6 +182,19 @@ export function ChatPanel({
             Älä kirjoita potilastietoja.
           </Text>
         </View>
+        {tab === 'chat' && (
+          <Text
+            style={{
+              paddingHorizontal: 12,
+              paddingVertical: 6,
+              fontSize: 13,
+              color: '#35434A',
+            }}
+          >
+            Kysymys välitetään Cloudflaren kautta Groqille. Tarkista tekoälyn
+            vastaus lähteistä.
+          </Text>
+        )}
         <View
           style={[
             conversationStyles.fill,

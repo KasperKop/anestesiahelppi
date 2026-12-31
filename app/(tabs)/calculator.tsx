@@ -579,9 +579,7 @@ export default function Calculator() {
               </Text>
             )}
             {!preview && error}
-            <Text style={ui.small}>
-              Portfolio-prototyyppi · Ei kliiniseen käyttöön.
-            </Text>
+            <Text style={ui.small}>Harjoituskäyttöön · Ei potilastyöhön</Text>
           </ScrollView>
           {toast && saved && (
             <SavedToast stack={stackName} open={openCard} hide={hide} />

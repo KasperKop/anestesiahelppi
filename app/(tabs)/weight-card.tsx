@@ -420,7 +420,7 @@ export default function WeightCardScreen() {
           </View>
 
           <Text style={styles.prototypeText}>
-            PORTFOLIOPROTOTYYPPI · EI KLIINISEEN KÄYTTÖÖN
+            Harjoituskäyttöön · Ei potilastyöhön
           </Text>
         </ScrollView>
         <Modal

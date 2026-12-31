@@ -86,7 +86,7 @@ export default function EmergenciesScreen() {
           </Pressable>
         </View>
         <Text style={s.notice}>
-          Oppimisdemo · Ei potilastyöhön. Käytä paikallista ohjetta.
+          Harjoituskäyttöön · Ei potilastyöhön. Käytä paikallista ohjetta.
         </Text>
         <ScrollView
           ref={pager}

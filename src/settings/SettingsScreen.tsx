@@ -1,3 +1,4 @@
+import { GuideLinks } from '@/src/guide/links';
 import { SwipeScreen } from '@/src/ui/SwipeScreen';
 import { useDockScroll, useDockPadding } from '@/src/ui/useDockScroll';
 import { PersonalEditor } from './PersonalEditor';
@@ -340,6 +341,10 @@ function MedicineMenu({
             </Pressable>
           ))}
       </View>
+      <Text style={[ui.heading, { fontSize: 21, marginTop: 20 }]}>
+        Tietoa ja ohjeet
+      </Text>
+      <GuideLinks />
     </>
   );
 }

@@ -284,8 +284,8 @@ export default function ResuscitationScreen() {
           </View>
         ))}
         <Text style={s.small}>
-          Lähde: ERC Guidelines 2025 · {g.label}. Portfoliodemo, ei kliiniseen
-          käyttöön.
+          Lähde: ERC Guidelines 2025 · {g.label}. Harjoituskäyttöön · Ei
+          potilastyöhön
         </Text>
         <Pressable
           accessibilityRole="button"

@@ -19,3 +19,9 @@ Palkki pienenee listaa selatessa ja palaa täyteen kokoonsa, kun vieritän takai
 Vaalea tausta ja valkoiset kortit erottavat sisällöt toisistaan. Sininen toistuu tavallisissa toiminnoissa, punainen elvytyksen ja hätätilanteiden yhteydessä. [Teeman perusvärit](../src/theme/tokens.ts) löytyvät suoraan koodista. Osassa näkymistä on lisäksi omia sävyjä.
 
 Pyyhkäisyä täydentävät painikkeet. Painoa voi muuttaa myös ilman liukusäädintä. Olen kokeillut käyttöliittymää iPhonella, mutta kattava [saavutettavuuden arviointi](https://github.com/KasperKop/anestesiahelppi/issues/5) on kesken.
+
+## Ensimmäinen avaus
+
+Halusin kertoa heti, mihin Anestesiahelppiä voi käyttää ja miksi harjoituksissa käytetään vain kuvitteellisia tietoja. Erotin ehtojen hyväksymisen vapaaehtoisesta esittelystä. Oppaaseen voi palata etusivun infokuvakkeesta tai asetuksista. Tutkimushaun tietosuojamuistutuksen sijoitin kysymyskentän yhteyteen.
+
+Tallennan hyväksytyn version ja hyväksymisajan paikallisesti. Jos tallennus epäonnistuu, hyväksyntä jää voimaan istunnon ajaksi. Käyttöehdot ja tietosuojateksti ovat luonnoksia.

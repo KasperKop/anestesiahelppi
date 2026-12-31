@@ -6,7 +6,6 @@ describe('PrototypeNotice', () => {
   it('makes the non-clinical status visible', async () => {
     const { getByText } = await render(<PrototypeNotice />);
 
-    expect(getByText('Portfolio-prototyyppi')).toBeOnTheScreen();
-    expect(getByText(/Ei kliiniseen käyttöön/)).toBeOnTheScreen();
+    expect(getByText('Harjoituskäyttöön · Ei potilastyöhön')).toBeOnTheScreen();
   });
 });
